@@ -21,6 +21,7 @@ Run the renderer only on trusted HTML built here. It opens a fresh offline brows
 
 ```sh
 node "<skill>/scripts/render.cjs" scene.html full.mp4 --fps 24
+node "<skill>/scripts/render.cjs" realtime.html smooth.mp4 --fps 60
 node "<skill>/scripts/render.cjs" scene.html tour.mp4 --fps 24 --tour
 node "<skill>/scripts/render.cjs" scene.html morning.mp4 --fps 24000/1001 --minute 420
 ```
@@ -32,6 +33,14 @@ For templates only, use the checked [layout](layout.md). For a day tour, replace
 ```sh
 node "<skill>/scripts/layout.cjs" preview layout.json full.mp4 displays.mp4
 ```
+
+For Classic with [Render scale](classic.md#render-scale), a fresh export uses the authored setting subject to available hardware. The renderer checks the drawing buffer and resolves supersampled frames to the logical size with Lanczos before any codec padding. Check the reported buffer size and requested and actual percentages. Choose the movie cadence separately from the live refresh target. The exporter defaults to 24 fps. Pass `--fps 60` for a 60 fps movie.
+
+## Inspect detail before delivery
+
+1. Save lossless crops from the packaged HTML at the opening, closest or fastest motion, and either side of the seam. Include every display, a close-up of each main subject and separate crops of large effects such as waves, reflections, clouds, fog and shadows. With Classic, call `swSeek` and read the canvas in the same browser task. Scale crop coordinates by the actual buffer-to-layout ratio on each axis.
+2. Inspect at one image pixel per screen pixel and at the intended playback size. Compare consecutive frames and watch at speed. Look for facets on curves, smeared textures, stair-stepped edges, sliding highlights, stretched noise, repeating tiles and flickering glints. Preserve intended blur. Correct the source, mesh, sampling or lighting responsible for the defect. Repeat matched crops after each change.
+3. Compare those moments against the decoded MP4 and each template preview. Check fine detail after compression, especially small bright edges against dark backgrounds. If the source, hardware or available tools limit a check, report the limitation. File dimensions alone cannot establish visual quality.
 
 ## Inspect the actual exports
 
@@ -58,7 +67,7 @@ Compare `lumaChange.wrap` with adjacent changes and p95 from aspect-preserving g
 
 ## Performance and handoff
 
-Measure several warm loops. Record hardware, actual buffer size, target and observed rates, p95 frame time, dropped frames, memory trend and decoder behavior when available. At 24, 30 and 60 fps the budgets are approximately 41.7, 33.3 and 16.7 ms per frame. A film and its environment may have different rates.
+Measure several warm loops. Record hardware, logical size, requested and actual buffer size, target and observed rates, p95 frame time, dropped frames, memory trend and decoder behavior when available. For scaled Classic builds test 100%, the intended default and the maximum supported setting. Check saved preferences and reset, then verify an export in a fresh session. Count completed draws or presented frames when possible. A display callback can run without a new scene frame. At 24, 30 and 60 fps the budgets are approximately 41.7, 33.3 and 16.7 ms per frame. A film and its environment may have different rates.
 
 An RGBA8 buffer costs width × height × 4 bytes before copies. Reuse textures, pack masks, minimize full-screen passes and skip unchanged frames. Reduce secondary effects before sacrificing requested resolution. Label any lower-cost alternative separately.
 

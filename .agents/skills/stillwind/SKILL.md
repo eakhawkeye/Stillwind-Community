@@ -7,6 +7,8 @@ description: Create, adapt, package or verify animated wallpapers for Stillwind 
 
 Make one continuous scene for the user's actual canvas. Keep the interesting action where someone can see it. For installation or advice, answer that request directly. Start creative intake only for wallpaper work.
 
+Deliver a finished first version in the requested style. Plan [detail at viewing size](references/resolution.md#budget-detail-for-each-display) for every major subject and visible effect. For detailed Classic scenes start with [150% internal rendering](references/classic.md#render-scale) and target 60 fps where supported. Keep the exact layout, honor performance preferences and preserve intentional softness or pixel art.
+
 ## Ask once for the missing details
 
 Read the brief, attachments and relevant prior answers first. Reuse approved choices on edits. Group **only unanswered** items into one short message in the user's language. A complete brief goes straight to work. Adapt these questions naturally.
@@ -31,7 +33,7 @@ Get a usable target before generation. A ratio alone has no pixel size. Resolve 
 2. **Secure the inputs.** Work in a private scene folder outside the skill. Review manifests, paths, shaders and rights to source material. Use approved assets and available tools. Check live model capabilities. With consent, consider Higgsfield Anime Studio for anime acting. Confirm destination and inputs before upload and the quoted cost, settings and number of takes before spending. Never assume a paid retry is approved. No tool access means no claim of generation.
 3. **Prepare the core animation at final scale.** Follow [source quality](references/resolution.md). Fit or extend the composition, get the best original and upscale early when useful. Lock the registered framing, cadence and seamless loop. Render fine local details at target size. Verify a complete clean scene without adaptive effects.
 4. **Add the chosen behavior at that scale.** For [day/night](references/daylight.md), protect moving silhouettes, separate sky, foreground, light sources and reflections, and drive them with Stillwind time independently of the film. For [audio](references/audio.md), mask the response to selected elements, smooth incoming levels or bands and keep a pleasing silent state. Never capture the microphone or record playback. Keep Original available. On revisions compare the same frame before and after each change.
-5. **Build and check the files.** Use [pack.cjs](scripts/pack.cjs) for Classic or [anime.cjs](scripts/anime.cjs) for Anime and hybrid. Follow [verification and export](references/verification.md) for [render.cjs](scripts/render.cjs), [inspect.cjs](scripts/inspect.cjs) and delivery. If an essential capability is missing, explain the specific limit and finish the parts you can verify.
+5. **Build and check the files.** Use [pack.cjs](scripts/pack.cjs) for Classic or [anime.cjs](scripts/anime.cjs) for Anime and hybrid. Follow [verification and export](references/verification.md) for [render.cjs](scripts/render.cjs) and [inspect.cjs](scripts/inspect.cjs). Before first delivery, [inspect full-size crops in motion](references/verification.md#inspect-detail-before-delivery) on every display, fix visible defects and repeat the checks. If an essential capability is missing, explain the specific limit and finish the parts you can verify.
 
 ## Deliver
 

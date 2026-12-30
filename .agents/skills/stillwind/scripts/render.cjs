@@ -35,6 +35,11 @@ async function openScene(browser,file,lighting){
   throw Error('Invalid scene dimensions or loop duration')
  if(lighting&&!info.lighting)throw Error('A tour or minute requires a scene with custom daylight layers')
  await page.setViewportSize({width,height})
+ const buffer=anime?undefined:await page.evaluate(()=>{
+  const canvas=document.querySelector('canvas'),g=canvas.getContext('webgl2')
+  return {width:g.drawingBufferWidth,height:g.drawingBufferHeight,
+   requestedPercent:Number(canvas.dataset.swDefaultScale??100),actualPercent:Number(canvas.dataset.swRenderScale??100)}
+ })
  if(!lighting)await page.evaluate(()=>{
   // A long offline encode must never follow the computer's wall clock.
   const source=document.querySelector('select[aria-label="Time source"]')
@@ -52,15 +57,17 @@ async function openScene(browser,file,lighting){
    }
    if(minute!==undefined)window.swPreviewMinute(minute)
    window.swSeek(time)
-   const canvas=document.querySelector('canvas')
-   if(canvas.width!==innerWidth||canvas.height!==innerHeight||canvas.getContext('webgl2').isContextLost())
+   const canvas=document.querySelector('canvas'),g=canvas.getContext('webgl2')
+   const scale=Number(canvas.dataset.swRenderScale??100)
+   if(![100,125,150,175,200].includes(scale)||g.isContextLost()||
+      g.drawingBufferWidth!==Math.round(innerWidth*scale/100)||g.drawingBufferHeight!==Math.round(innerHeight*scale/100))
     throw Error('Unavailable full-size WebGL buffer')
    return canvas.toDataURL('image/png').split(',')[1]
   },{time,minute,anime})
   if(errors.length)throw Error(errors[0])
   return anime?page.screenshot({type:'png',scale:'css'}):Buffer.from(data,'base64')
  }
- return {...info,capture}
+ return {...info,buffer,capture}
 }
 
 async function encode(scene,file,rate,minute,tour){
@@ -70,7 +77,8 @@ async function encode(scene,file,rate,minute,tour){
  const frames=Math.round(seconds*fps)
  if(frames<2||Math.abs(seconds*fps-frames)>.05)throw Error('Choose a frame rate giving a whole number of frames in the loop')
  const w=width+width%2,h=height+height%2
- const filters=['scale=out_color_matrix=bt709:out_range=tv','format=yuv444p']
+ // Resolve supersampled Classic frames before extending an odd logical edge.
+ const filters=['scale='+width+':'+height+':flags=lanczos:out_color_matrix=bt709:out_range=tv','format=yuv444p']
  if(w!==width||h!==height)filters.push('pad='+w+':'+h+':0:0','fillborders=right='+width%2+':bottom='+height%2+':mode=smear')
  filters.push('setsar=1','format=yuv420p')
  const encoder=spawn('ffmpeg',['-nostdin','-n','-xerror','-v','error','-f','image2pipe','-framerate',rate,
@@ -92,7 +100,7 @@ async function encode(scene,file,rate,minute,tour){
  const {streams}=JSON.parse(execFileSync('ffprobe',probe,{windowsHide:true}))
  if(streams.length!==1||streams[0].codec_type!=='video'||streams[0].width!==w||streams[0].height!==h||Number(streams[0].nb_frames)!==frames)
   throw Error('Unexpected output dimensions, streams or frame count')
- console.log({width,height,encodedWidth:w,encodedHeight:h,frames,rate,tour:!!tour,minute})
+ console.log({width,height,buffer:scene.buffer,encodedWidth:w,encodedHeight:h,frames,rate,tour:!!tour,minute})
 }
 
 async function main(){

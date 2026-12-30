@@ -15,6 +15,12 @@ const audio=require('./audio.cjs')(m)
 if(m.audioMask!==undefined||m.layers!==undefined)throw Error('For Classic, put masks in textures and sample them in paint()')
 const keys=Object.keys(m.textures),controls=Object.keys(m.controls)
 const params={...m.controls,drift:'Screen drift',tone:'Color variation',...audio.controls}
+const {renderScale}=m
+if(renderScale!==undefined){
+ if(![100,125,150,175,200].includes(renderScale))throw Error('Use renderScale 100, 125, 150, 175 or 200')
+ if([...keys,...controls].includes('swRenderScale'))throw Error('Reserve swRenderScale for the Render scale slider')
+ params.swRenderScale='Render scale'
+}
 if(keys.length<2||keys.length>16||!controls.length)throw Error('Supply 2–16 textures and at least one control')
 if(Object.keys(params).length>16)throw Error('Use at most 16 controls including drift, tone and audio')
 for(const [key,label] of Object.entries(m.controls)){
@@ -44,7 +50,7 @@ const images=keys.map(k=>{
 })
 if((m.width!==undefined||m.height!==undefined)&&(m.width!==width||m.height!==height))
  throw Error('Prepare all textures at the requested width and height before packing')
-const floats=[...Object.keys(params),...(m.daylight?lighting:[])]
+const floats=[...controls,'drift','tone',...Object.keys(audio.controls),...(m.daylight?lighting:[])]
 const glsl='#version 300 es\nprecision highp float;\nuniform highp sampler2D '+keys.join(',')+
  ';\nuniform vec2 size,swBuffer;\nuniform float t,'+floats.join(',')+';\nout vec4 frag;\n'+
  read(m.shader).toString('utf8').replace(/^\uFEFF/,'')+String.raw`
@@ -57,7 +63,7 @@ void main(){
  c+=tone*((c+.11)*light+vec3(.012,.002,-.014)*hue*(c+.14));
  frag=vec4(clamp(c,0.,1.),1.);
 }`
-function play({title,id,keys,params,images,width,height,glsl,seconds,daylight,audio}){
+function play({title,id,keys,params,images,width,height,glsl,seconds,daylight,audio,renderScale}){
  const el=k=>document.querySelector(k),canvas=el('canvas'),panel=el('aside')
  document.title=el('strong').textContent=title
  canvas.width=width;canvas.height=height
@@ -78,7 +84,9 @@ function play({title,id,keys,params,images,width,height,glsl,seconds,daylight,au
  g.useProgram(prog)
  const loc=k=>g.getUniformLocation(prog,k),clock=loc('t'),sliders=Object.create(null),legacy='stillwind.'+id+'.'
  const prefix=window.swPreference?.(legacy)??legacy
- const initial=k=>k==='drift'||k==='tone'?0:100
+ const scaleKey=renderScale===undefined?null:'swRenderScale'
+ if(scaleKey)canvas.dataset.swDefaultScale=renderScale
+ const initial=k=>k===scaleKey?renderScale:k==='drift'||k==='tone'?0:100
  const levels=Object.create(null),meter=audio?stillwindAudio(90):null
  const channels=audio==='level'?{swLevel:'level'}:audio==='bands'?{swBass:'bass',swMids:'mids',swTreble:'treble'}:{}
  const signals=Object.entries(channels).map(([k,name])=>[loc(k),name])
@@ -88,7 +96,7 @@ function play({title,id,keys,params,images,width,height,glsl,seconds,daylight,au
  window.ready=false
  window.swLoopSeconds=seconds
  function draw(){
-  if(!window.ready)return
+  if(!window.ready||g.isContextLost())return
   if(meter){
    const sample=paused?null:meter.sample(levels)
    for(const [u,name] of signals)g.uniform1f(u,sample?.[name]??0)
@@ -113,22 +121,44 @@ function play({title,id,keys,params,images,width,height,glsl,seconds,daylight,au
    draw()
   }
  }
+ // Only the drawing buffer changes. The host can constrain playback size.
+ const viewport=g.getParameter(g.MAX_VIEWPORT_DIMS)
+ const limit=Math.min(g.getParameter(g.MAX_TEXTURE_SIZE),g.getParameter(g.MAX_RENDERBUFFER_SIZE))
  function resize(){
-  const dims=window.swRenderSize?.(width,height)??[width,height]
-  canvas.width=dims[0];canvas.height=dims[1]
-  if(g.drawingBufferWidth!==canvas.width||g.drawingBufferHeight!==canvas.height)fail('WebGL buffer unavailable at requested size')
-  g.viewport(0,0,...dims);g.uniform2f(loc('swBuffer'),...dims);draw()
+  if(g.isContextLost())return
+  const slider=scaleKey&&sliders[scaleKey]
+  let scale=slider?Number(slider.value):100
+  for(;;){
+   const w=Math.round(width*scale/100),h=Math.round(height*scale/100)
+   const [x,y]=window.swRenderSize?.(w,h)??[w,h]
+   if(x<=Math.min(limit,viewport[0])&&y<=Math.min(limit,viewport[1])&&x>0&&y>0){
+    if(canvas.width!==x)canvas.width=x
+    if(canvas.height!==y)canvas.height=y
+    if(g.drawingBufferWidth===x&&g.drawingBufferHeight===y){
+     g.viewport(0,0,x,y);g.uniform2f(loc('swBuffer'),x,y)
+     if(slider){
+      canvas.dataset.swRenderScale=scale
+      slider.value=scale
+      slider.nextElementSibling.textContent=scale+'%'
+     }
+     draw();return
+    }
+   }
+   if(scale<=100)fail('WebGL buffer unavailable at requested size')
+   scale-=25
+  }
  }
- resize();addEventListener('stillwind:resize',resize)
  addEventListener('stillwind:drift',()=>{g.uniform1f(loc('drift'),window.swUseSceneDrift===false?0:levels.drift);draw()})
  for(const [k,name] of Object.entries(params)){
   const l=document.createElement('label'),i=document.createElement('input'),v=document.createElement('output')
   l.textContent=name;l.append(i,v);el('section').append(l);sliders[k]=i
-  Object.assign(i,{type:'range',min:0,max:Object.hasOwn(channels,k)?100:180,step:1,value:initial(k)})
+  const scaling=k===scaleKey
+  Object.assign(i,{type:'range',min:scaling?100:0,max:scaling?200:Object.hasOwn(channels,k)?100:180,step:scaling?25:1,value:initial(k)})
   i.setAttribute('aria-label',name)
   try{i.value=localStorage.getItem(window.swPreference?.(legacy+k)??prefix+k)??initial(k)}catch{}
-  const u=loc(k);if(u===null)fail('Unused control '+name)
+  const u=loc(k);if(!scaling&&u===null)fail('Unused control '+name)
   function update(){
+   if(scaling){if(window.ready)resize();return}
    levels[k]=i.value/100
    if(k==='drift')window.swSceneDrift=levels.drift>0
    if(!Object.hasOwn(channels,k))g.uniform1f(u,k==='drift'&&window.swUseSceneDrift===false?0:levels[k])
@@ -138,6 +168,7 @@ function play({title,id,keys,params,images,width,height,glsl,seconds,daylight,au
   update()
  }
  window.swRegisterProperties?.(1,Object.entries(params).map(([key,label])=>({key,label,element:sliders[key],initial:initial(key)})))
+ addEventListener('stillwind:resize',resize)
  onstorage=e=>{if(e.key?.startsWith(prefix)){const k=e.key.slice(prefix.length),i=sliders[k];if(i){i.value=e.newValue??initial(k);i.oninput()}}}
  onkeydown=e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
   switch(e.key.toLowerCase()){
@@ -160,9 +191,9 @@ function play({title,id,keys,params,images,width,height,glsl,seconds,daylight,au
   for(const p of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,p,g.CLAMP_TO_EDGE)
   g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR)
   g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);g.uniform1i(loc(keys[j]),j)
- })).then(()=>{if(g.getError()!==g.NO_ERROR)fail('Texture upload failed');window.ready=true;draw();last=performance.now();requestAnimationFrame(tick)}).catch(fail)
+ })).then(()=>{if(g.getError()!==g.NO_ERROR)fail('Texture upload failed');window.ready=true;resize();last=performance.now();requestAnimationFrame(tick)}).catch(fail)
 }
-const data=JSON.stringify({title:m.title,id:m.id,keys,params,images,width,height,glsl,seconds,
+const data=JSON.stringify({title:m.title,id:m.id,keys,params,images,width,height,glsl,seconds,renderScale,
  daylight:m.daylight,audio:m.audio}).replace(/</g,'\\u003c')
 const body=audio.script+'\n('+play.toString()+')('+data+')'
 const page=`<!doctype html><html lang="en"><meta charset="utf-8"><title>Stillwind</title>
