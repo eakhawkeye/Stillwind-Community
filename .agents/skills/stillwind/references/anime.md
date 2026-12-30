@@ -65,11 +65,13 @@ node "<skill>/scripts/anime.cjs" scene.json "outputs/First-Light"
 - **Size** — Stillwind accepts HTML and associated assets up to 128 MiB total. Base64 adds about a third. Budget well below 96 MiB for the film, often 90 MiB or less once the poster and textures are included. The builder checks the finished page size before writing it and keeps the MP4 on overflow. Optimize textures or compress a fresh copy from the best master, inspect it and repack with a new stem.
 - **Controls** — The default neutral theme preserves framing and color. The optional `"theme": "coast"` adds gulls in the upper left, motes and a warm glow. Use only where the flight path is clear. These HTML overlays follow the film loop. Screen drift starts at zero. The player can still apply its own pixel shift. In Auto, ownership can change on the next display refresh after adjusting drift.
 
-### Choose one adaptive behavior
+### Add lighting, audio or both
 
 For a [day/night cycle](daylight.md), add `"layers": {"shader":"light.glsl","textures":{"skyMask":"sky.png"}}`. Use the actual scene shader and aligned textures. The fragment function `vec3 paint(vec2 uv, vec3 src)` receives top-left normalized coordinates and the unlit film. Use `sampleFilm(uv).rgb` for offset lookups, `resolution` for logical dimensions, and `seconds / loopSeconds` for periodic motion. The clock drives lighting independently. The renderer blends Original with the result and falls back to the plain video if WebGL fails.
 
-For [system audio](audio.md), add `"audio": "level"` or `"audio": "bands"`. Use `"audioMask": "response.png"` to localize the response. Supply a canvas-sized PNG with white for full response, black or transparent for none, soft gray for falloff. Keep facial features and moving outlines protected. The built-in controls scale a gentle glow or separate lower, middle and upper light effects. Customize their placement to the scene. Silence must restore the original appearance. Use a separate edition for layered time lighting.
+For [system audio](audio.md), add `"audio": "level"` or `"audio": "bands"`. Use `"audioMask": "response.png"` to localize the response. Supply a canvas-sized PNG with white for full response, black or transparent for none, soft gray for falloff. Keep facial features and moving outlines protected. The built-in controls scale a gentle glow or separate lower, middle and upper light effects. Customize their placement to the scene.
+
+For both, keep `layers`, `audio` and any `audioMask` in the same manifest. The template places the audio glow over the relit film. Check that silence leaves the current light intact and that Original still allows the glow.
 
 ## Verify and deliver
 

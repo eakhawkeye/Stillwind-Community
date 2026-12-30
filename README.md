@@ -2,7 +2,7 @@
 
 [Help Wiki](https://github.com/eakhawkeye/Stillwind-Community/wiki) · [Wallpaper creation guide](docs/Stillwind-skill.md) · [Browse the skill](.agents/skills/stillwind/SKILL.md) · [Report an issue](https://github.com/eakhawkeye/Stillwind-Community/issues)
 
-Make an animated wallpaper that fits the screens on your desk. Give your assistant an exact resolution or a Stillwind template, then let movement carry across the gaps between displays. Add a day/night cycle, react to computer audio, or keep the original look.
+Make an animated wallpaper that fits the screens on your desk. Give your assistant an exact resolution or a Stillwind template, then let movement carry across the gaps between displays. Keep the original look, add a day/night cycle, react to computer audio or combine both effects in one HTML wallpaper.
 
 This repository contains the **Stillwind creation skill and help**. The Windows player is distributed separately.
 
@@ -33,6 +33,8 @@ The assistant asks only for missing details. If you have several displays, open 
 | Stillwind template | Both files plus an MP4 preview with the gaps between displays blacked out |
 
 Open the HTML in Stillwind to use live effects. Use **H** for controls, **Space** to pause, **R** to reset and **F** for fullscreen.
+
+With Stillwind v1.8.3 or later, you can let the sun set over a lake while the lanterns brighten to the beat. Select **Time of Day** and open the gear to set up lighting. Select **Audio** and open the same gear to choose a playback device. When playback goes quiet, the lanterns settle back into the evening light.
 
 ## Find help
 

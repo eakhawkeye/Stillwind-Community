@@ -26,7 +26,7 @@ Use the Stillwind skill to create an animated anime wallpaper. Show a beautiful 
 Your assistant should ask only about details you left open.
 
 - **Which displays?** Attach a template PNG or give the exact width and height in pixels. To make a template, open **Arrangements**, select your arrangement, expand **Wallpaper Size**, turn on **Labels & guides** and click **Create template**. Attach the original saved PNG. Mention which screen should hold the main action.
-- **How should it respond?** Choose a day/night cycle, reactions to sound playing on your computer, or neither. A sunrise can remain a sunrise all day. The player runs one mode at a time.
+- **How should it respond?** Choose a day/night cycle, reactions to sound playing on your computer, both, or neither. With both, the same HTML wallpaper follows the light throughout the day and adds temporary accents when sound plays.
 - **Use Higgsfield?** If the plugin is connected, you can opt in. You can also use existing media or local animation. Review any proposed upload and the cost before generation. The skill itself needs no account with a media provider.
 - **Any finishing touches?** You might want a particular color palette, slower motion or space for desktop icons.
 
@@ -39,7 +39,7 @@ Put her on the upper display. Have a petal blow past her shoulder, drift through
 Or give a complete request in one message.
 
 ```text
-Use Stillwind to animate my attached lake illustration at 1200 × 1920. Give the reeds a slow sway. Let the lanterns glow softly with audio playing on my computer. Use local tools only. Keep the top third quiet. No other changes.
+Use Stillwind to animate my attached lake illustration at 1200 × 1920. Give the reeds a slow sway. Have the lake follow the time of day and let the lanterns brighten softly with audio playing on my computer. Use local tools only. Keep the top third quiet. No other changes.
 ```
 
 For more examples, see [Wallpaper creators](https://github.com/eakhawkeye/Stillwind-Community/wiki/Wallpaper-creators) and [How-To](https://github.com/eakhawkeye/Stillwind-Community/wiki/How-To).
@@ -56,7 +56,13 @@ The assistant checks the first version at full size on each display, including c
 
 Choose **+ Add**, select the HTML, open **H Controls** and choose **Apply wallpaper**. For a template, target the same saved arrangement. Check **Use this size for playback**, centered framing and 100% zoom. A one-pixel codec pad on the movie's right or bottom edge is cropped away in the HTML.
 
-Use **H** for controls, **Space** to pause, **R** to reset and **F** for fullscreen in the preview. For a repeating day, select **Time of day → Adaptive → Accelerated** and choose the length of a day. **Preview day (60s)** in H is temporary. For audio, authorize the trusted wallpaper in Stillwind's Audio settings. The wallpaper receives levels or frequency bands. Neither MP4 contains sound.
+Use **H** for controls, **Space** to pause, **R** to reset and **F** for fullscreen in the preview. For a repeating day, select **Time of Day**, open the gear, choose **Adaptive → Accelerated** and set the length of a day. **Preview day (60s)** in H is temporary.
+
+For sound reactions, select **Audio**, open the gear and authorize a playback output for the trusted wallpaper. Frequency effects also need permission to share the 32 bands. Lighting can stay on while you listen. When the sound stops, the scene keeps its current lighting. Both MP4 previews are silent.
+
+Stillwind v1.8.1 and v1.8.2 suspend lighting during Audio. To use both at once, use Stillwind v1.8.3 or later and a wallpaper authored for both. Older HTML files that ignore audio during lighting may need to be rebuilt with the updated skill.
+
+In v1.8.4 and later, ending Live Preview with H Controls open keeps your selected graph visible. The spectrum may briefly flatten while the preview refreshes.
 
 For Classic wallpapers with **H → Render scale**, try 150% for finer detail or 100% for lower GPU use. The slider goes up to 200% on supported hardware. It changes how many pixels the scene draws internally while keeping the arrangement and movie dimensions fixed. Keep the arrangement zoom at 100%. A larger drawing buffer cannot recover detail missing from the original artwork or video.
 

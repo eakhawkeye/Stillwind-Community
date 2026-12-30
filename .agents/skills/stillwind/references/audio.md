@@ -1,10 +1,10 @@
-# Audio authoring for Stillwind v1.8.1+
+# Audio authoring for Stillwind
 
 Use this after the clean loop is aligned, upscaled and tested. The wallpaper stays silent. Choose a detail that makes sense when it reacts, such as a lantern's reflection or dust catching the light. With multiple displays, a shared beat might warm a window on one screen and accent its reflection on another. Keep the composition complete when all readings are zero. The HTML responds live in Stillwind. Render the MP4s at rest and explain this difference.
 
 ## Configure the builders
 
-Add **one** of these fields to the scene manifest. Omit the field for a scene without audio. Time of Day and Audio operate separately. Omit Classic `daylight` and Anime `layers` when authoring an audio edition. Only offer separate editions if both are wanted.
+Choose **one audio input** in the scene manifest. Omit `audio` for a scene without sound reactions. For a day/night cycle with audio, include Classic `daylight` or Anime `layers` in the same manifest. Build one HTML file. Render the lighting for the current hour, then accent selected details using the latest permitted signal. The clock keeps running through silence, permission changes and missing readings.
 
 | Manifest field | Automatic H controls | Effect inputs |
 | --- | --- | --- |
@@ -15,9 +15,11 @@ Both builders use [audio.cjs](../scripts/audio.cjs) and [audio.js](../assets/aud
 
 ### Classic
 
-Add aligned response masks to the usual `textures` object. Use the built-in float uniforms for the selected mode in `paint`. Keep their names out of `controls`. For level mode, this example adds a restrained warm light to a white-on-black `lantern` mask before compositing the foreground.
+Add aligned response masks to the usual `textures` object. Use the built-in float uniforms for the selected mode in `paint`. Keep their names out of `controls`. For `"daylight": true` with `"audio": "level"`, this example lights the background and adds a restrained warm light to a white-on-black `lantern` mask before compositing the foreground. For audio alone, use just the last line.
 
 ```glsl
+vec3 night = c * vec3(.28, .34, .52);
+c = mix(c, mix(night, c, swDaylight), swStrength);
 c += texture(lantern, p / size).r * swLevel * vec3(.12, .06, .02);
 ```
 
@@ -33,6 +35,19 @@ c += masks.b * swTreble * vec3(.08,.11,.14);
 The builder eases falling peaks over roughly 90 ms. Adjust the coefficients for the material. Check the brightest frame for clipping. Keep motion attached to the original geometry and let faces, lettering and rigid objects stay still.
 
 ### Anime and hybrid
+
+For a finished film with a lighting shader and a response mask, combine both effects in one manifest.
+
+```json
+{
+  "title": "Lanterns on the lake",
+  "id": "lake-lanterns",
+  "video": "lake.mp4",
+  "layers": {"shader": "light.glsl"},
+  "audio": "bands",
+  "audioMask": "response.png"
+}
+```
 
 Set `"audioMask": "response.png"` alongside `audio` for a local accent. Use one PNG matching the logical canvas before codec padding. Opaque white admits light, black or transparent protects the picture. The built-in response applies soft glows, with bass lower in the scene, mids near the center and treble higher up. Without a mask the gradients span the whole canvas. Check the actual affected areas at full size and tune the mask for the display layout. Keep static masks away from moving silhouettes. If precise tracking or separate moving zones are required, adapt a private copy of the overlay to use registered animated mattes. Keep the film muted and its speed independent of the signal.
 
@@ -60,15 +75,17 @@ For a custom draw loop, inline [audio.js](../assets/audio.js) before the scene s
 const {level, bass, mids, treble} = meter.sample(levels)
 ```
 
-For custom band groups use the raw `meter.peak(first, end)` with an exclusive upper bound, or `meter.level` for raw volume. Scale raw values once by the corresponding H amount. Use a single `window.swRegisterProperties?.(1, items)` call with up to 16 inputs total. Persist only user settings through scoped `window.swPreference?.(key) ?? key` keys. Keep the current [time.js](../assets/time.js) so Stillwind can suspend lighting.
+For custom band groups use the raw `meter.peak(first, end)` with an exclusive upper bound, or `meter.level` for raw volume. Scale raw values once by the corresponding H amount. Use a single `window.swRegisterProperties?.(1, items)` call with up to 16 inputs total. Persist only user settings through scoped `window.swPreference?.(key) ?? key` keys. Keep the current [time.js](../assets/time.js) for lighting.
 
-The listener expires each stream independently after 300 ms without fresh data. Visibility changes, page hide and a non-null `stillwind:time` event clear its state. On local pause and resume call `meter.reset()` and paint the resting frame. A still scene without an ongoing draw loop needs its own wake-up and expiry handling.
+The listener expires each stream independently after 300 ms without fresh data. Visibility changes and page hide clear its state. On local pause and resume call `meter.reset()` and paint the resting frame. Keep active samples across `stillwind:time` events. Reuse the existing draw loop for lighting and sound. A still scene without an ongoing draw loop needs its own wake-up and expiry handling.
 
 ## Permissions and lighting
 
 Stillwind owns consent, the output and the lighting mode. The selected playback mix can include calls and other apps. Do not request devices, record audio, transmit or log readings, or call private host functions. HTML approval alone gives no audio permission. Only eligible desktop players and explicit Live Preview receive authorized events. A shared span follows the first display's H settings. Independent H scopes can use different outputs.
 
-Select **Audio** and open its gear. Confirm a playback output for the approved wallpaper. **Show live frequency spectrum** draws the host's plot. Also enable **Share 32 frequency bands with this wallpaper** for frequency effects. Defaults can preselect these choices. The user still confirms Audio for each scope. Enabling Audio suspends Time of Day lighting while scheduled file changes continue. **Use Time of Day** restores lighting. Tray **Stop audio response** revokes grants and leaves Audio waiting for permission.
+Select **Audio** and open its gear. Confirm a playback output for the approved wallpaper. **Show live frequency spectrum** draws the host's plot. Also enable **Share 32 frequency bands with this wallpaper** for frequency effects. Defaults can preselect these choices. The user still confirms Audio for each scope. Use the **Time of Day** gear to configure lighting independently. Tray **Stop audio response** revokes grants while lighting continues.
+
+**Older versions** — Stillwind v1.8.1 and v1.8.2 suspend lighting during Audio. Use v1.8.3 or later to run both at once. Some older exports also ignore audio while `window.swTime` is set. Rebuild these from their trusted sources with the updated listener when both behaviors are requested.
 
 ## Verify the scene
 
@@ -86,4 +103,5 @@ function tone(i) {
 
 1. Try `pulse(0.6)` and `pulse(0)`. Only level-driven effects should respond. Try `tone(4)`, `tone(17)`, `tone(28)` and `tone(-1)` separately. Confirm the intended groups, then silence.
 2. Set one response to zero and repeat. Verify the other effects, a missing final event, malformed frames, pause and restore. No stale reaction should carry over.
-3. In an isolated Stillwind library, when authorized, check plot only, explicit sharing, switching to Time of Day and tray Stop. State which checks used synthetic signals and which used live playback.
+3. For combined playback, repeat during **Preview day (60s)**. Check that the accent stays visible through clock updates. Stop sending events and check that only the accent fades, leaving the current hour's light. Return to Original and confirm that the accent still responds.
+4. In an isolated Stillwind library, when authorized, check the graph alone, explicit sharing, simultaneous lighting and tray Stop. State which checks used synthetic signals and which used live playback.
