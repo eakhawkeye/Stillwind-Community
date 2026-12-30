@@ -1,0 +1,65 @@
+# Verification and export
+
+Use a private scene directory. Replace `<skill>` with the installed skill directory. Keep the whole skill tree together. Use fresh filenames on each run and never ship intermediate tests as finished work.
+
+## Choose the files
+
+| Build | Primary movie | Extra movie only with a template |
+| --- | --- | --- |
+| [Classic](classic.md) | Render the packaged HTML once in Original | Mask the primary movie or a rendered day tour |
+| [Anime](anime.md) or [hybrid](hybrid.md) | Use the finished MP4 from the builder | Mask that movie or a rendered day tour |
+
+Always include the standalone HTML. The primary MP4 should show the whole scene, including the action linking displays. If an essential effect lives only in the HTML, capture an appropriate representative look for the primary movie. Keep any replaced file or tour intermediate in the work folder. For audio, show the resting loop and test reactions separately with synthetic events. Never record the user's playback. For a day/night template, prefer a day tour for the masked preview. Make clear which behavior remains live only in HTML.
+
+Check the 128 MiB limit for an HTML package, including embedded assets. Base64 alone needs 4 × ceil(bytes / 3) characters, plus the page, poster and textures. Reserve space before choosing an encode. If needed, optimize heavy textures, compress the film with more efficient settings at the same dimensions or shorten a loop at a natural join. Recheck its seam. Strip identifying metadata from public examples and source material before embedding. Never publish user media without permission.
+
+## Export one exact loop
+
+Use Node.js 18.3+, FFmpeg with libx264 and `-fps_mode`, and FFprobe. The optional [HTML renderer](../scripts/render.cjs) also needs Playwright, WebGL 2 and Chromium with H.264 decoding for Anime. Check availability before starting. If installation is needed, obtain approval and install in the **private workspace**. For example, use `npm install --save-dev playwright` there. Point `STILLWIND_BROWSER` at a trusted local Chrome or Edge executable, or use Playwright's installed Chromium if it supports the scene. Do not install dependencies inside the skill or silently download software.
+
+Run the renderer only on trusted HTML built here. It opens a fresh offline browser context and executes the embedded JavaScript. Allow space for the file and a temporary encoded copy. Use one of these examples, substituting the scene's actual cadence.
+
+```sh
+node "<skill>/scripts/render.cjs" scene.html full.mp4 --fps 24
+node "<skill>/scripts/render.cjs" scene.html tour.mp4 --fps 24 --tour
+node "<skill>/scripts/render.cjs" scene.html morning.mp4 --fps 24000/1001 --minute 420
+```
+
+The renderer samples one whole loop without a duplicate endpoint. Set the rate so duration × rate is a whole number of frames. Use the film's exact constant rate for Anime. It samples the Original look unless given one daylight option. `--tour` advances one simulated day over the movie. `--minute` sets a fixed minute from 0 through 1439. Both require custom scene lighting. These options leave the user's clock settings untouched. A missing or failed WebGL layer requires repair before exporting the effect. If the browser cannot render at the requested size, try a compatible local renderer or report the limit. Avoid substituting a stretched screen recording.
+
+For templates only, use the checked [layout](layout.md). For a day tour, replace `full.mp4` with the intermediate `tour.mp4` in this command.
+
+```sh
+node "<skill>/scripts/layout.cjs" preview layout.json full.mp4 displays.mp4
+```
+
+## Inspect the actual exports
+
+[inspect.cjs](../scripts/inspect.cjs) measures a PNG header or decodes a movie. Omit expected values when checking an unknown source. This example uses an odd-height canvas and 12 seconds at 24 fps. The extra bottom row accommodates H.264 4:2:0.
+
+```sh
+node "<skill>/scripts/inspect.cjs" plate.png --size 1600x1201
+node "<skill>/scripts/inspect.cjs" take.mp4
+node "<skill>/scripts/inspect.cjs" full.mp4 --size 1600x1202 --frames 288 --silent
+node "<skill>/scripts/inspect.cjs" displays.mp4 --size 1600x1202 --frames 288 --silent
+```
+
+Exit codes are 0 for matched expectations, 1 for mismatches and 2 for bad inputs or tool errors. Decode PNGs separately to inspect their content. Check codec, average frame rate, duration, exact frame count and absence of audio. Investigate odd timestamps or variable cadence before trimming. Check that every preview matches the original timeline.
+
+Compare `lumaChange.wrap` with adjacent changes and p95 from aspect-preserving grayscale thumbnails. A large jump suggests a cut. A very small jump may indicate a duplicate endpoint or a deliberate hold. Watch several loops, inspect the seam frame by frame and check local motion even for low scores. Compare matched frames of the original, the final movie and each visible display. Verify the preview mask against the original PNG, including contacts, gaps and extreme poses. Black should appear only outside the displays unless it belongs to the scene itself.
+
+## Test the wallpaper
+
+- Move the HTML away from sibling assets. Load offline with fresh preferences. Check console errors, WebGL 2 compilation, actual drawing buffer, decoding, poster, aspect and recovery. Compare Original with the clean reference at zero drift and tone. Check for stretched artwork or exposed padding.
+- Use **H** to test controls at minimum, default and maximum. Check **Space**, **R** and **F**, persistence on reload, separate scene IDs and hidden/visible transitions. Look for holes, sliding feet, clipped motion, warped architecture, aliasing, flickering edges or duplicated shadows.
+- For [daylight](daylight.md#verification), check matched frames through midnight and the film seam. Verify the fallback on WebGL loss. A failed effect must never expose a matte.
+- For [audio](audio.md), test the level and each declared frequency group, silence, missing events, pause and mode changes. Check the resting state without device access.
+- If available use an isolated Stillwind test copy with trusted fixtures. Report browser tests, native player probes and actual desktop playback separately. Leave the active wallpaper and settings unchanged.
+
+## Performance and handoff
+
+Measure several warm loops. Record hardware, actual buffer size, target and observed rates, p95 frame time, dropped frames, memory trend and decoder behavior when available. At 24, 30 and 60 fps the budgets are approximately 41.7, 33.3 and 16.7 ms per frame. A film and its environment may have different rates.
+
+An RGBA8 buffer costs width × height × 4 bytes before copies. Reuse textures, pack masks, minimize full-screen passes and skip unchanged frames. Reduce secondary effects before sacrificing requested resolution. Label any lower-cost alternative separately.
+
+Return just the requested edition files. Report measured dimensions, crop, source quality, enhancement, codec padding, duration, cadence, controls, relevant limits and untested steps. Include **+ Add → select HTML → H Controls → Apply wallpaper** and the [matching arrangement settings](layout.md) for a template.

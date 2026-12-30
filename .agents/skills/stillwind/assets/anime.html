@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+__META__
+<title>__TITLE__</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#131929;color:#fff6ea;height:100%;overflow:hidden;font:14px 'Segoe UI',system-ui,sans-serif}
+main{position:absolute;top:50%;left:50%;width:min(100vw,__VW__vh);aspect-ratio:__WIDTH__/__HEIGHT__;translate:-50% -50%;overflow:hidden}
+video,svg,.glow,.sound{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+video{width:__VIDEOX__%;height:__VIDEOY__%;object-fit:fill}
+.sound{mix-blend-mode:screen;__MASK__}
+.sound div{position:absolute;inset:0;opacity:0;transition:opacity .12s linear}
+.sound div:nth-child(1){background:radial-gradient(ellipse at 50% 70%,#ffc784,transparent 76%)}
+.sound div:nth-child(2){background:radial-gradient(ellipse at 50% 100%,#ea815a,transparent 68%)}
+.sound div:nth-child(3){background:linear-gradient(transparent 24%,#fdb591 55%,transparent 80%)}
+.sound div:nth-child(4){background:radial-gradient(ellipse at 50% 8%,#a5d5ff,transparent 72%)}
+.glow{background:radial-gradient(ellipse 47% 66% at 31% 57%,#ffb65d,transparent),linear-gradient(115deg,transparent 58%,#655fb4);mix-blend-mode:soft-light}
+aside{position:fixed;left:clamp(12px,3vw,48px);top:50%;translate:0 -50%;width:min(340px,93vw);max-height:86vh;overflow:auto;border:1px solid #f9dac441;padding:22px 24px;background:#121827ed;border-radius:16px;box-shadow:0 18px 75px #11142d5c;scrollbar-width:thin;scrollbar-color:#eab99675 transparent}
+small{font-weight:600;color:#ffcb99;letter-spacing:.22em;font-size:10px}
+h1{font:normal 25px Georgia,serif;margin:7px 0 14px}
+label{display:grid;grid-template-columns:1fr auto;gap:5px;padding:7px 0;font-weight:500}
+output{font-variant-numeric:tabular-nums;color:#fecb9d}
+input{grid-column:span 2;width:100%;accent-color:#ffc394;height:14px;margin:0;cursor:pointer}
+footer{margin-top:14px;padding-top:15px;border-top:1px solid #ffebd729;display:flex;flex-wrap:wrap;gap:8px}
+button{border:1px solid #ffebd729;color:inherit;background:#ffffff09;cursor:pointer;border-radius:6px;padding:6px 10px;font:inherit;font-size:12px}
+button:hover{background:#ffebd72b}
+</style>
+<main data-sw-frame data-sw-width="__WIDTH__" data-sw-height="__HEIGHT__"><video muted loop autoplay playsinline preload="auto" poster="data:image/jpeg;base64,__POSTER__"></video>
+<div class="glow"></div>
+<div class="sound" aria-hidden="true"></div>
+<svg viewBox="0 0 __WIDTH__ __HEIGHT__" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<defs><path id="wing" d="M-1 1 Q-11 -7 -23 -3 Q-31 -3 -39 -9 Q-34 -3 -26 0 Q-14 -1 -2 4Z"/></defs>
+<g id="flight" fill="#403248"></g><g id="dust" fill="#ffedb7"></g>
+</svg></main>
+<aside hidden><small>STILLWIND　 /　 ANIME</small><h1>__TITLE__</h1><section></section>
+<footer><button id="play">Pause</button><button id="reset">R · Reset</button><button id="full">F · Fullscreen</button><button id="hide">H · Hide</button></footer></aside>
+<script>
+'use strict'
+__AUDIO__
+const el=q=>document.querySelector(q),v=el('video'),stage=el('main'),panel=el('aside'),light=el('.glow')
+const legacyId='stillwind.anime.__ID__.',levels={birds:0,dust:0},fields={}
+const id=window.swPreference?.(legacyId)??legacyId
+addEventListener('stillwind:drift',()=>draw())
+const coastal=__COASTAL__,width=__WIDTH__,height=__HEIGHT__,unit=Math.min(width,height)/1440
+const meter=__METER__,pulse=[]
+if(meter)for(const k of ['level','bass','mids','treble']){
+ const layer=document.createElement('div');el('.sound').append(layer);pulse.push([k,layer])
+}
+const opts={speed:['Film speed',50,130,100],...(coastal?{birds:['Distant gulls',0,150,85],dust:['Motes and fireflies',0,160,65]}:{}),tone:[coastal?'Evening glow':'Light variation',0,180,coastal?80:0],drift:['Screen drift',0,180,0]}
+for(const [k,name] of Object.entries(__CONTROLS__))opts[k]=[name,0,100,100]
+if(!coastal)light.style.background='linear-gradient(115deg,#fff,#888 55%,#444)'
+const paced=window.swPreferredFPS?.(30)
+let paused=false,elapsed=0,last=0
+window.ready=false
+function set(k,n,save=false){
+ let [i,o]=fields[k];i.value=n;o.value=i.value+'%';levels[k]=i.value/100
+ if(k==='speed')v.defaultPlaybackRate=v.playbackRate=levels.speed
+ if(k==='drift')window.swSceneDrift=levels.drift>0
+ if(save)try{localStorage.setItem(id+k,i.value)}catch{}
+}
+for(const [k,[name,min,max,def]] of Object.entries(opts)){
+ const l=document.createElement('label'),i=document.createElement('input'),o=document.createElement('output')
+ l.textContent=name;Object.assign(i,{type:'range',min,max,step:1});i.setAttribute('aria-label',name)
+ fields[k]=[i,o];l.append(o,i);el('section').append(l)
+ let n=def;try{n=localStorage.getItem(window.swPreference?.(legacyId+k)??id+k)??def}catch{}
+ set(k,n);i.oninput=()=>{set(k,i.value,true);draw()}
+}
+window.swRegisterProperties?.(1,Object.entries(opts).map(([key,[label,,,initial]])=>({key,label,element:fields[key][0],initial})))
+onstorage=e=>{if(e.key?.startsWith(id)){let k=e.key.slice(id.length);if(Object.hasOwn(opts,k)){set(k,e.newValue??opts[k][3]);draw()}}}
+function toggle(){
+ paused=!paused;paused?v.pause():v.play().catch(()=>{});el('#play').textContent=paused?'Play':'Pause'
+ meter?.reset();draw()
+}
+function reset(){for(let k in opts)set(k,opts[k][3],true);draw()}
+function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}
+function hide(){panel.hidden=!panel.hidden}
+const actions={' ':toggle,r:reset,f:fullscreen,h:hide}
+onkeydown=e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
+ const fn=actions[e.key.toLowerCase()];if(fn){e.preventDefault();fn()}}
+el('#play').onclick=toggle;el('#reset').onclick=reset;el('#full').onclick=fullscreen;el('#hide').onclick=hide
+const ns='http://www.w3.org/2000/svg'
+function shape(tag,parent,attrs){let s=document.createElementNS(ns,tag);for(const k in attrs)s.setAttribute(k,attrs[k]);parent.append(s);return s}
+const birds=(coastal?[[0,0,.61],[-76,23,.48],[-143,-9,.42]]:[]).map(([x,y,scale],j)=>{
+ const b=shape('g',el('#flight'),{}),left=shape('use',b,{href:'#wing'}),right=shape('use',b,{href:'#wing'})
+ shape('path',b,{d:'M-8 2 Q0 -3 5 1 L10 2 L5 3 Q0 6 -8 2Z'})
+ return {b,left,right,x,y,scale,j}
+})
+const dust=Array.from({length:coastal?22:0},()=>shape('circle',el('#dust'),{}))
+const tau=2*Math.PI,s=Math.sin,c=Math.cos
+// Fit whole cycles to the actual film duration, including when a seek replaces playback.
+function turns(duration,period){return Math.max(1,Math.round(duration/period))}
+function draw(){
+ const duration=Number.isFinite(v.duration)&&v.duration>0?v.duration:1
+ const t=v.currentTime,phase=t/duration,angle=phase*tau
+ const a=angle*turns(duration,97),d=window.swUseSceneDrift===false?0:levels.drift
+ stage.style.transform=d?'translate('+(d*(.23*s(a)+.05*s(3*a)))+'%,'+(d*(.32*c(2*a)+.07*s(3*a)))+'%) scale('+(1+.009*d)+')':'none'
+ light.style.opacity=levels.tone*(.067+.034*s(angle*turns(duration,31))+.022*c(angle*turns(duration,47)))
+ if(meter){
+   const sound=meter.sample(levels)
+   for(const [k,layer] of pulse)layer.style.opacity=paused?0:sound[k]*.18
+ }
+ if(coastal)drawCoast(t,phase,duration)
+ // The layered renderer counts completed draws while its GPU path is active.
+ if(!window.swLayerReady)window.swRendered?.()
+}
+function drawCoast(t,phase,duration){
+ const q=phase*1.2,group=el('#flight')
+ const sun=window.swTime?window.swTime.daylight:1
+ group.style.opacity=q>=1?0:Math.min(1,q*8,(1-q)*7)*.77*levels.birds*sun
+ if(q<1&&levels.birds>0)for(const {b,left,right,x,y,scale,j} of birds){
+   const f=t+j*1.78,z=(.5+.5*s(f*1.03))**5
+   const flap=3+z*(6+29*s(f*12.7)),bank=11*s(f*.88)+4*c(f*1.65)
+   const X=width*(.6*q-.015)+unit*(x+9*s(f*.6)),Y=height*(.35-.165*q+.036*s(q*tau))+unit*(y+13*s(f*.75))
+   b.setAttribute('transform','translate('+X+' '+Y+') rotate('+bank+') scale('+scale*unit+')')
+   left.setAttribute('transform','rotate('+flap+')')
+   right.setAttribute('transform','scale(-.82 1) rotate('+(flap-4)+')')
+ }
+ el('#dust').style.opacity=levels.dust*(1.55-.55*sun)
+ if(levels.dust>0)dust.forEach((m,i)=>{
+   const p=(phase*turns(duration,8+i%7)+i*.61803)%1
+   const sway=phase*tau*turns(duration,8),blink=phase*tau*turns(duration,3)
+   const x=width*((i%3===0 ? .76 : .02)+.41*(i*.31415%1)-.04+.1*p)+unit*31*s(sway+i)
+   m.setAttribute('cx',x+unit*(1-sun)*37*s(sway+2*i))
+   m.setAttribute('cy',height*(1.01-.25*(i*.309%1)-.14*p)+unit*29*c(i+sway))
+   m.setAttribute('r',unit*(1+(i*7%11)*.19+(1-sun)*2.1))
+   m.style.opacity=.69*s(p*Math.PI)**2*(.63+.37*s(i+blink))
+ })
+}
+function tick(now){
+ if(!paused&&!document.hidden&&(paced||now-last>=31||window.swFps>0&&window.swFps<=30)){
+   elapsed+=Math.min(.11,(now-last)/1000);last=now;draw()
+ }else if(paused||document.hidden)last=now
+ requestAnimationFrame(tick)
+}
+draw();requestAnimationFrame(tick)
+v.addEventListener('seeking',()=>meter?.reset())
+// Preview a frame without changing saved preferences. Resume playback with Space.
+window.swSeekFrame=async(seconds,minute)=>{
+ if(!window.ready||!Number.isFinite(seconds)||seconds<0||seconds>=v.duration)throw Error('Check film readiness and seek time')
+ if(!paused)toggle()
+ if(v.seeking||v.currentTime!==seconds)await new Promise((resolve,reject)=>{
+   function done(){v.removeEventListener('seeked',done);v.removeEventListener('error',done);v.error?reject(v.error):resolve()}
+   v.addEventListener('seeked',done);v.addEventListener('error',done);v.currentTime=seconds
+ })
+ if(minute!==undefined){
+   if(!Number.isFinite(minute)||minute<0||minute>=1440||!window.swPreviewMinute)throw Error('Expected a time-enabled scene and minute in [0,1440)')
+   window.swPreviewMinute(minute)
+ }
+ draw()
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+}
+v.addEventListener('playing',()=>{window.ready=true;if(paused)v.pause()})
+v.addEventListener('error',()=>{panel.hidden=false;el('h1').textContent='Video playback unavailable'})
+</script>
+<script type="text/plain" id="film">__MOVIE__</script>
+<script>
+;(function loadFilm(){
+const data=el('#film'),bytes=data.textContent,parts=[]
+for(let n=0;n<bytes.length;n+=524288){
+ const raw=atob(bytes.slice(n,n+524288)),out=new Uint8Array(raw.length)
+ for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i)
+ parts.push(out)
+}
+data.remove();v.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));v.play().catch(()=>{})
+})()
+</script>
+<script>__LAYERS__</script>
+<script>__TIME__</script></html>

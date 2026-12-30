@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stillwind"
+  short_description: "Animate wallpapers for one screen or a display arrangement"
+  default_prompt: "Use $stillwind to make an offline animated wallpaper for my template or resolution, ask only for missing details, and deliver the HTML and matching MP4 previews."

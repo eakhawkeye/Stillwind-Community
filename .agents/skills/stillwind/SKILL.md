@@ -1,0 +1,43 @@
+---
+name: stillwind
+description: Create, adapt, package or verify animated wallpapers for Stillwind on Windows. Use for Stillwind arrangement templates, cross-monitor motion, exact-resolution HTML and MP4 loops, anime scenes, upscaling, day/night lighting, system audio reactions, H controls and display previews.
+---
+
+# Stillwind
+
+Make one continuous scene for the user's actual canvas. Keep the interesting action where someone can see it. For installation or advice, answer that request directly. Start creative intake only for wallpaper work.
+
+## Ask once for the missing details
+
+Read the brief, attachments and relevant prior answers first. Reuse approved choices on edits. Group **only unanswered** items into one short message in the user's language. A complete brief goes straight to work. Adapt these questions naturally.
+
+1. **Canvas** — “Please attach your original Stillwind template PNG or give me the target width × height in pixels. To export it, open Arrangements → select your arrangement → expand Wallpaper Size → turn on Labels & guides → Create template. Save the PNG and attach it here.”
+2. **Behavior** — “Would you like a day/night cycle, reactions to audio playing on your computer, or neither?” A depicted sunrise alone leaves this open. Stillwind runs one mode at a time. If both are requested, offer two separate editions or ask which to use.
+3. **Generation** — When Higgsfield MCP is connected, relevant and allowed, ask “Would you like me to use the connected Higgsfield plugin for this wallpaper?” Skip for local-only work, an explicit provider choice, or an unavailable connection. If availability is unknown, check the available tools first. Explain alternatives if a requested tool is unavailable.
+4. **Creative direction** — When asking other intake questions, close with “Anything else to add, such as a preferred mood, main screen or an area to leave clear?” Include this invitation even if the user already described the subject and motion. Skip it if they already gave final preferences, asked for no further questions or said to use your judgment. Never delay an otherwise complete request for this optional answer. Ask for a subject if needed.
+
+Get a usable target before generation. A ratio alone has no pixel size. Resolve conflicting dimensions, uncertain display bounds or an ambiguous primary display when they affect the shot. Do not repeat skipped optional questions. Default to the original look, no external transfers and no spending if left open. Briefly state assumptions. Give a short shot plan or storyboard before expensive work.
+
+## Compose for the displays
+
+- **Template** — Follow [Display layout](references/layout.md) and use [layout.cjs](scripts/layout.cjs). Measure the original canvas and check every box against the PNG. Keep the exact offsets, empty space, orientation and aspect. The guides are planning data. Keep them out of the art and generation inputs.
+- **Resolution only** — Treat the whole requested rectangle as visible. Preserve portrait, square, landscape and unusual dimensions. Never infer a layout from the aspect ratio.
+- Give each screen a purpose. Establish a focal point on the designated main display, a complementary action on each other display, and a visual link. Plot start, exit, re-entry, response and loop closure on **one** timeline. Carry velocity, scale, wind and lighting through hidden gaps. Keep important gestures and impacts inside boxes. Test the most extreme poses, taskbar clearance and any drift.
+- For a rear-view sunrise, for example, a gust lifts the woman's hair from the roots, carries a petal out of view and disturbs a reflection on the next screen. Allow travel time across the gap. Let the ripple decay as the hair settles. On one screen, stage the same cause and effect within the frame. Adapt the idea to the user's scene.
+
+## Build in this order
+
+1. **Choose the motion.** Preserve the requested workflow. Use [Classic](references/classic.md) for local layers, rigs and procedural effects, [Anime](references/anime.md) for a movie or directed character performance, or [hybrid compositing](references/hybrid.md) for a separate performance on a detailed plate. Anime art can use any of them. Follow [motion and modeling](references/motion.md) as needed.
+2. **Secure the inputs.** Work in a private scene folder outside the skill. Review manifests, paths, shaders and rights to source material. Use approved assets and available tools. Check live model capabilities. With consent, consider Higgsfield Anime Studio for anime acting. Confirm destination and inputs before upload and the quoted cost, settings and number of takes before spending. Never assume a paid retry is approved. No tool access means no claim of generation.
+3. **Prepare the core animation at final scale.** Follow [source quality](references/resolution.md). Fit or extend the composition, get the best original and upscale early when useful. Lock the registered framing, cadence and seamless loop. Render fine local details at target size. Verify a complete clean scene without adaptive effects.
+4. **Add the chosen behavior at that scale.** For [day/night](references/daylight.md), protect moving silhouettes, separate sky, foreground, light sources and reflections, and drive them with Stillwind time independently of the film. For [audio](references/audio.md), mask the response to selected elements, smooth incoming levels or bands and keep a pleasing silent state. Never capture the microphone or record playback. Keep Original available. On revisions compare the same frame before and after each change.
+5. **Build and check the files.** Use [pack.cjs](scripts/pack.cjs) for Classic or [anime.cjs](scripts/anime.cjs) for Anime and hybrid. Follow [verification and export](references/verification.md) for [render.cjs](scripts/render.cjs), [inspect.cjs](scripts/inspect.cjs) and delivery. If an essential capability is missing, explain the specific limit and finish the parts you can verify.
+
+## Deliver
+
+| Request | Files per edition |
+| --- | --- |
+| Pixel dimensions | Standalone offline HTML and one silent full-canvas MP4 |
+| Template | The same two files plus a second silent MP4 showing the display boxes with everything outside them black |
+
+A preview demonstrates one look or a time tour. Live interaction stays in HTML. Preserve the full canvas in the wallpaper and primary movie. Verify the display preview against the template, especially through crossings. Keep editable sources private unless requested. Report actual source and output dimensions, enhancement, any codec padding, duration, frame rate, and which tests ran. Explain **+ Add → select HTML → H Controls → Apply wallpaper**, **Space** pause, **R** reset and **F** fullscreen. Leave the active wallpaper and system settings alone unless asked.

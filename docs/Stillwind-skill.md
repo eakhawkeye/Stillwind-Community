@@ -1,0 +1,61 @@
+# Create a wallpaper with the Stillwind skill
+
+The skill gives an AI assistant a workflow for designing a scene around your displays, animating it and checking the finished files. Stillwind plays the result offline. You can use your own artwork or describe a new scene.
+
+## 1. Give your assistant the skill
+
+Open [the Stillwind skill folder](../.agents/skills/stillwind) to review what you are installing. Use an assistant that can open GitHub and work with files. Paste this first message into the assistant.
+
+```text
+Please inspect the Stillwind skill at
+https://github.com/eakhawkeye/Stillwind-Community/tree/main/.agents/skills/stillwind
+
+Read SKILL.md and check the supporting files before installing anything. If your environment supports skills, install only the complete stillwind folder using your normal skill installer. Preserve its subfolders. Do not replace an existing installation, run project scripts, install other software or change my wallpaper. Verify that you can read the installed instructions, references, scripts and assets. Tell me what was installed and whether I need to reload.
+
+If you can read files but cannot install skills, use the same instructions and supporting files in this chat and say so. If you cannot access the link, ask for a ZIP of the folder. Never ask me to paste credentials.
+```
+
+The skill is public. No access to the Stillwind app repository is required. If your assistant cannot open GitHub, download the [community repository ZIP](https://github.com/eakhawkeye/Stillwind-Community/archive/refs/heads/main.zip), extract it and find `.agents/skills/stillwind/` (enable hidden folders if needed). To share only the skill, include the entire `stillwind/` folder with `SKILL.md`, `agents/`, `assets/`, `references/` and `scripts/`. Attach it to a chat that accepts files and ask the assistant to follow the same steps with the attachment. An assistant with text-only access can plan the shot. Creating and verifying the files requires a workspace that can run the tools.
+
+## 2. Describe the scene
+
+```text
+Use the Stillwind skill to create an animated anime wallpaper. Show a beautiful woman from behind as she watches the sunrise. A breeze lifts her hair, then the strands settle gently. Make the motion loop seamlessly.
+```
+
+Your assistant should ask only about details you left open.
+
+- **Which displays?** Attach a template PNG or give the exact width and height in pixels. To make a template, open **Arrangements**, select your arrangement, expand **Wallpaper Size**, turn on **Labels & guides** and click **Create template**. Attach the original saved PNG. Mention which screen should hold the main action.
+- **How should it respond?** Choose a day/night cycle, reactions to sound playing on your computer, or neither. A sunrise can remain a sunrise all day. The player runs one mode at a time.
+- **Use Higgsfield?** If the plugin is connected, you can opt in. You can also use existing media or local animation. Review any proposed upload and the cost before generation. The skill itself needs no account with a media provider.
+- **Any finishing touches?** You might want a particular color palette, slower motion or space for desktop icons.
+
+For example, attach a template with a smaller screen below the main display and reply with the following.
+
+```text
+Put her on the upper display. Have a petal blow past her shoulder, drift through the gap, and land in a pool on the lower screen. Let the ripples catch the morning light. Include a day/night cycle. Work locally and leave the far left clear for icons.
+```
+
+Or give a complete request in one message.
+
+```text
+Use Stillwind to animate my attached lake illustration at 1200 × 1920. Give the reeds a slow sway. Let the lanterns glow softly with audio playing on my computer. Use local tools only. Keep the top third quiet. No other changes.
+```
+
+For more examples, see [Wallpaper creators](https://github.com/eakhawkeye/Stillwind-Community/wiki/Wallpaper-creators) and [How-To](https://github.com/eakhawkeye/Stillwind-Community/wiki/How-To).
+
+## 3. Review and apply
+
+| File | What to look for |
+| --- | --- |
+| HTML | The playable wallpaper with embedded media and controls. Open only files you trust. |
+| Full MP4 | One silent loop of the whole composition. Watch the join. |
+| Display preview MP4, with a template | Black covers areas outside your monitors. Watch a crossing to check the timing. |
+
+Choose **+ Add**, select the HTML, open **H Controls** and choose **Apply wallpaper**. For a template, target the same saved arrangement. Check **Use this size for playback**, centered framing and 100% zoom. A one-pixel codec pad on the movie's right or bottom edge is cropped away in the HTML.
+
+Use **H** for controls, **Space** to pause, **R** to reset and **F** for fullscreen in the preview. For a repeating day, select **Time of day → Adaptive → Accelerated** and choose the length of a day. **Preview day (60s)** in H is temporary. For audio, authorize the trusted wallpaper in Stillwind's Audio settings. The wallpaper receives levels or frequency bands. Neither MP4 contains sound.
+
+## Tools for assistants
+
+The builders use Node.js 18.3+ and local FFmpeg and FFprobe with H.264 encoding. Exporting a procedural Classic loop or recording an interactive day tour also uses Playwright and a Chromium browser with WebGL 2 and appropriate video support. These are creation tools. People playing a finished wallpaper need only Stillwind. See [export and verification](../.agents/skills/stillwind/references/verification.md) for commands and [the skill](../.agents/skills/stillwind/SKILL.md) for the full workflow.
