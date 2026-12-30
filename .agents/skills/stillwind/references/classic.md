@@ -67,9 +67,9 @@ Keep the manifest, textures, template coordinates, `size` and `p` at the request
 
 Compare 100% and 150% in motion on the target hardware when available. Choose the highest useful setting that sustains the requested cadence and respects memory and power constraints. Use 100% for a native pixel grid or when extra samples give no benefit. For thin edges, see [targeted sampling](motion.md). The slider controls the overall buffer independently of any sampling inside the shader.
 
-## Add the requested behavior
+## Add lighting, audio or both
 
-First verify the unmodified loop at full size. Build only the selected behavior on top of it and save a new output. For neither, omit both fields. Original preserves the authored look.
+First verify the unmodified loop at full size. Add the requested behaviors in one manifest and save a new output. For both, set `"daylight": true` alongside `"audio": "level"` or `"audio": "bands"`. Apply the audio accent after the lighting mix so it still works at zero lighting strength. For neither, omit both fields.
 
 **Time of Day** — Set `"daylight": true`. The builder passes `swHour` (fractional local or simulated hour), `swAltitude` (degrees), `swDaylight` (0–1) and `swStrength` (0–1). Use `swStrength` and at least one time signal. Keep all lighting changes proportional to strength and restore the precise base color at zero. The host handles brightness. For example, add a full-size `skyMask` texture with white sky, then insert the following after sampling the clean plate and before compositing the hair and clothing. Adjust each surface separately for the actual artwork.
 

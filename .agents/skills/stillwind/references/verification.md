@@ -62,7 +62,7 @@ Compare `lumaChange.wrap` with adjacent changes and p95 from aspect-preserving g
 - Move the HTML away from sibling assets. Load offline with fresh preferences. Check console errors, WebGL 2 compilation, actual drawing buffer, decoding, poster, aspect and recovery. Compare Original with the clean reference at zero drift and tone. Check for stretched artwork or exposed padding.
 - Use **H** to test controls at minimum, default and maximum. Check **Space**, **R** and **F**, persistence on reload, separate scene IDs and hidden/visible transitions. Look for holes, sliding feet, clipped motion, warped architecture, aliasing, flickering edges or duplicated shadows.
 - For [daylight](daylight.md#verification), check matched frames through midnight and the film seam. Verify the fallback on WebGL loss. A failed effect must never expose a matte.
-- For [audio](audio.md), test the level and each declared frequency group, silence, missing events, pause and mode changes. Check the resting state without device access.
+- For [audio](audio.md), test the level and each declared frequency group, silence, missing events and pause. Check the resting state without device access. For a combined scene, test lighting alone, audio over Original, then audio through a day tour. Check that silence or permission loss restores the light for the current hour. With both off the clean loop should remain.
 - If available use an isolated Stillwind test copy with trusted fixtures. Report browser tests, native player probes and actual desktop playback separately. Leave the active wallpaper and settings unchanged.
 
 ## Performance and handoff

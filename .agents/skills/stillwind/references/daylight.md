@@ -4,7 +4,9 @@ Start from the final upscaled, aligned, seamless scene. Keep the approved Origin
 
 ## Shared controls
 
-Classic and Anime time-enabled builds embed [time.js](../assets/time.js). Keep [audio](audio.md) in a separate edition. The player supplies the controller to older files. H exposes Original, System clock, Manual and Preview day (60s), previously Day in 60s. In Adaptive and Hybrid modes the display drives the lighting, with the tour available for local previews. Scheduling is handled only by the Windows app. The selected source controls the light while the film loops at its own pace.
+Classic and Anime time-enabled builds embed [time.js](../assets/time.js). The player supplies the controller to older files. H exposes Original, System clock, Manual and Preview day (60s), previously Day in 60s. In Adaptive and Hybrid modes the display drives the lighting, with the tour available for local previews. Scheduling is handled only by the Windows app. The selected source controls the light while the film loops at its own pace.
+
+For [audio](audio.md) in the same scene, treat the lit frame as the resting appearance. Keep lighting updates running while the accent responds. Leave the clock, brightness, strength and any saved choices unchanged when audio starts or ends.
 
 ## Accelerated desktop playback
 

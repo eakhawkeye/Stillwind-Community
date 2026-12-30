@@ -9,19 +9,18 @@ function stillwindAudio(releaseMs=0){
  }
  window.addEventListener('stillwind-level',e=>{
   const value=e.detail?.level
-  if(document.hidden||window.swTime!=null||!Number.isFinite(value))return
+  if(document.hidden||!Number.isFinite(value))return
   level=Math.max(0,Math.min(1,value))
   levelUntil=performance.now()+300
  })
  window.addEventListener('stillwind-spectrum',e=>{
   const values=e.detail?.bands
-  if(document.hidden||window.swTime!=null||!Array.isArray(values)||values.length!==32)return
+  if(document.hidden||!Array.isArray(values)||values.length!==32)return
   // Validate the entire frame before replacing any live value.
   for(const n of values)if(!Number.isFinite(n)||n<0||n>1)return
   for(let i=0;i<32;i++)bands[i]=values[i]
   bandsUntil=performance.now()+300
  })
- window.addEventListener('stillwind:time',e=>{if(e.detail!=null)reset()})
  document.addEventListener('visibilitychange',reset)
  window.addEventListener('pagehide',reset)
  return {
