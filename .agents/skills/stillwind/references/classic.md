@@ -26,6 +26,7 @@ Use the bundled [pack.cjs](../scripts/pack.cjs) with Node.js. Keep [paths.cjs](.
   "id": "evening-wind-v1",
   "width": 1440,
   "height": 2560,
+  "renderScale": 150,
   "seconds": 24,
   "textures": {"plate":"clean.png","cloth":"cloak.png","hair":"hair.png"},
   "controls": {"wind":"Cloak","curls":"Hair"},
@@ -57,6 +58,14 @@ node "<skill>/scripts/pack.cjs" scene.json Evening.html
 ```
 
 The builder embeds the source images and shader in a silent WebGL 2 page. It provides drift and tone, H controls, live percentages, persistent settings, cross-window updates, Space pause, R reset, F fullscreen and context recovery. Reserve `drift`, `tone`, `size`, `swBuffer`, `t`, `frag` and the lighting and audio uniforms below. Keep the export offline.
+
+## Render scale
+
+For a new detailed scene, start with `"renderScale": 150`. This enables **H → Render scale** from 100% to 200% in 25-point steps. It uses one of the 16 property slots. Reserve `swRenderScale` when enabled. Set the field at the top level, outside `controls`. Omitting it preserves the original builder behavior and control count.
+
+Keep the manifest, textures, template coordinates, `size` and `p` at the requested logical dimensions. The builder rounds each scaled axis to the nearest pixel. A 3840 × 2160 scene at 150% requests 5760 × 3240 internally. The player can constrain the buffer, and the builder steps down if the GPU cannot supply it. Use `swBuffer` for the actual drawing dimensions and `size / swBuffer` for one physical pixel in scene units. Resize custom render targets with the drawing buffer. Keep display zoom at 100%.
+
+Compare 100% and 150% in motion on the target hardware when available. Choose the highest useful setting that sustains the requested cadence and respects memory and power constraints. Use 100% for a native pixel grid or when extra samples give no benefit. For thin edges, see [targeted sampling](motion.md). The slider controls the overall buffer independently of any sampling inside the shader.
 
 ## Add the requested behavior
 

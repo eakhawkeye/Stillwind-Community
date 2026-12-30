@@ -46,6 +46,8 @@ For more examples, see [Wallpaper creators](https://github.com/eakhawkeye/Stillw
 
 ## 3. Review and apply
 
+The assistant checks the first version at full size on each display, including close-ups of the main subjects, water, reflections and other visible effects. You can mention your GPU, preferred frame rate or power limits. For detailed live scenes the starting target is 60 fps with 150% internal rendering when supported.
+
 | File | What to look for |
 | --- | --- |
 | HTML | The playable wallpaper with embedded media and controls. Open only files you trust. |
@@ -55,6 +57,8 @@ For more examples, see [Wallpaper creators](https://github.com/eakhawkeye/Stillw
 Choose **+ Add**, select the HTML, open **H Controls** and choose **Apply wallpaper**. For a template, target the same saved arrangement. Check **Use this size for playback**, centered framing and 100% zoom. A one-pixel codec pad on the movie's right or bottom edge is cropped away in the HTML.
 
 Use **H** for controls, **Space** to pause, **R** to reset and **F** for fullscreen in the preview. For a repeating day, select **Time of day → Adaptive → Accelerated** and choose the length of a day. **Preview day (60s)** in H is temporary. For audio, authorize the trusted wallpaper in Stillwind's Audio settings. The wallpaper receives levels or frequency bands. Neither MP4 contains sound.
+
+For Classic wallpapers with **H → Render scale**, try 150% for finer detail or 100% for lower GPU use. The slider goes up to 200% on supported hardware. It changes how many pixels the scene draws internally while keeping the arrangement and movie dimensions fixed. Keep the arrangement zoom at 100%. A larger drawing buffer cannot recover detail missing from the original artwork or video.
 
 ## Tools for assistants
 

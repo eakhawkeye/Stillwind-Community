@@ -18,6 +18,15 @@
 
 For a performance insert, measure the actor at the tightest usable crop **throughout** the take. If 40% of a 2000-pixel-wide view belongs to the character, plan for at least 800 actual pixels of silhouette width. Check height independently. A lower-resolution take can supply the acting while a separately rendered plate supplies detail elsewhere.
 
+## Budget detail for each display
+
+Keep three measurements separate. The logical canvas locates the displays. The source resolution determines how much texture detail survives a crop. The drawing buffer determines how finely local motion, shading and edges are sampled. Increasing one cannot repair a shortage in another.
+
+1. At the closest pose or greatest zoom, estimate the pixel footprint of each major subject and environmental effect on each visible display. When physical output dimensions are known, account for enlargement of smaller template regions during playback. Leave the measured rectangles unchanged.
+2. Trace the lowest-resolution step for each element, including cutouts, masks, geometry, offscreen passes and reflections. For a large foreground model, check curves, bevels, normals and surface detail. For broad water, clouds or shadows, check both the fine structure and its movement across the whole visible area. See [motion and modeling](motion.md).
+3. Give the most visible features enough original detail, then filter their edges at the final viewing size. For fine moving silhouettes, try targeted 4 × 4 sampling where practical. A 150% drawing buffer gives 2.25 times the pixel count over the whole canvas. It does not supply 16 samples per pixel or add missing detail to a film.
+4. Keep the requested style. Preserve painted shading, authored depth of field, intentional pixel grids and film cadence. For Anime and hybrid work, check decoded frames and the resolution of each insert before compositing. Use the [Classic render scale](classic.md#render-scale) for real-time procedural detail.
+
 ## Lock scale before effects
 
 Upscale the clean artwork early. If an animation tool returns fewer pixels than its input, retrieve the original movie, settle the crop and seam, then upscale the clean take before adding detail or reactive masks. Use one shared transform for all passes. Recheck edges after every resample. The movie builder can fit a source conventionally, but it cannot reconstruct missing detail.
