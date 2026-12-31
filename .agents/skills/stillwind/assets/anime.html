@@ -80,13 +80,23 @@ onkeydown=e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return
  const fn=actions[e.key.toLowerCase()];if(fn){e.preventDefault();fn()}}
 el('#play').onclick=toggle;el('#reset').onclick=reset;el('#full').onclick=fullscreen;el('#hide').onclick=hide
 const ns='http://www.w3.org/2000/svg'
-function shape(tag,parent,attrs){let s=document.createElementNS(ns,tag);for(const k in attrs)s.setAttribute(k,attrs[k]);parent.append(s);return s}
+function wingShape(){
+ const wing=document.createElementNS(ns,'use')
+ wing.setAttribute('href','#wing')
+ return wing
+}
 const birds=(coastal?[[0,0,.61],[-76,23,.48],[-143,-9,.42]]:[]).map(([x,y,scale],j)=>{
- const b=shape('g',el('#flight'),{}),left=shape('use',b,{href:'#wing'}),right=shape('use',b,{href:'#wing'})
- shape('path',b,{d:'M-8 2 Q0 -3 5 1 L10 2 L5 3 Q0 6 -8 2Z'})
+ const b=document.createElementNS(ns,'g'),left=wingShape(),right=wingShape()
+ const body=document.createElementNS(ns,'path')
+ body.setAttribute('d','M-8 2 Q0 -3 5 1 L10 2 L5 3 Q0 6 -8 2Z')
+ b.append(left,right,body);el('#flight').append(b)
  return {b,left,right,x,y,scale,j}
 })
-const dust=Array.from({length:coastal?22:0},()=>shape('circle',el('#dust'),{}))
+const dust=Array.from({length:coastal?22:0},()=>{
+ const mote=document.createElementNS(ns,'circle')
+ el('#dust').append(mote)
+ return mote
+})
 const tau=2*Math.PI,s=Math.sin,c=Math.cos
 // Fit whole cycles to the actual film duration, including when a seek replaces playback.
 function turns(duration,period){return Math.max(1,Math.round(duration/period))}

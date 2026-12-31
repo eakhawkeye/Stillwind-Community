@@ -46,6 +46,8 @@ For more examples, see [Wallpaper creators](https://github.com/eakhawkeye/Stillw
 
 ## 3. Review and apply
 
+Before opening HTML, [inspect it without running its scripts](../.agents/skills/stillwind/references/verification.md#inspect-html-without-running-it) on Windows with a compatible Stillwind build. Keep blocked or incomplete files inactive. A completed check still needs your judgment and approval. Once approved, a page can run scripts during preview, thumbnail generation and automatic playback. Choose a trusted MP4 or **Media only** if you are unsure.
+
 The assistant checks the first version at full size on each display, including close-ups of the main subjects, water, reflections and other visible effects. You can mention your GPU, preferred frame rate or power limits. For detailed live scenes the starting target is 60 fps with 150% internal rendering when supported.
 
 | File | What to look for |
