@@ -2,6 +2,8 @@
 
 Use a movie as the foundation when the cast, fabric and surroundings need continuous, coordinated animation. A finished clip can go straight to inspection. Changes to packaging, lighting, audio or overlays rarely need a new take.
 
+For a looping idle with intermittent gestures, plan [Anchor-Based Modular Animation](anchor-animation.md) before the first take. Approve one shared drawing for all starts and ends. Follow the [extension steps](anchor-animation.md#add-an-idle-breaker) when adding a gesture to an existing set.
+
 ## Design the shot
 
 Start with the [display map](layout.md) or the requested pixel dimensions. Draw the opening pose, the largest gesture, the response and the return on the full canvas. Check each display crop separately. Reserve room for wind, hair tips, fingers and shadows. Never send a template, monitor labels or coordinates to an image model as scenery.

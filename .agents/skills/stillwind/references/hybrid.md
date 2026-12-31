@@ -2,6 +2,8 @@
 
 Use this when character acting and a detailed, independently lit environment both matter. This production technique uses the [Anime](anime.md) builder. The player's **Hybrid** time setting separately combines schedules and lighting.
 
+For [Anchor-Based Modular Animation](anchor-animation.md), reuse the same placement across takes. Check every gesture against the foreground masks and [keep the environment moving](anchor-animation.md#keep-the-world-moving) when switching performances.
+
 ## Plan the shot
 
 1. Prepare a clean full-resolution background (the plate) and an approved pose in the same perspective. Keep a foreground railing, branch or other occluder separate if it crosses the actor. Lock the camera. Match light direction, horizon and contact shadows. Start with the [display boxes](layout.md). Follow the Anime guide for permissions, optional generation, matching endpoints and seam checks. Reuse an approved clip when possible.
