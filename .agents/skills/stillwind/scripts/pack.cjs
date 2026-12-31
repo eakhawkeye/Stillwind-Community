@@ -45,6 +45,15 @@ const images=keys.map(k=>{
  const w=b.readUInt32BE(16),h=b.readUInt32BE(20)
  if(![w,h].every(n=>n>=2&&n<=16384))throw Error('Use dimensions from 2 to 16384 for '+k)
  if(width&&(width!==w||height!==h))throw Error('Layer dimensions differ for '+k)
+ // All layers have the same dimensions. Check the full decoded estimate
+ // before allocating even the first base64 copy, including repeated masks.
+ if(!width){
+  const pixels=w*h*keys.length
+  if(w*h>100000000)throw Error('Limit each texture to 100 million pixels. Reduce the source resolution.')
+  if(pixels>256000000)throw Error('Limit combined textures to 256 million pixels. Combine masks or reduce resolution.')
+  if(pixels>64000000)console.warn('One RGBA copy of these textures would use about '+Math.round(pixels*4/1048576)+
+   ' MiB. Consider a lower-resolution version for constrained devices.')
+ }
  width=w;height=h
  return 'data:image/png;base64,'+b.toString('base64')
 })
