@@ -31,6 +31,9 @@ With compatible playback and separate permission to share 32 frequency bands fro
 
 ## Find help
 
+- [Check final files for private metadata](docs/Publishing.md)
+- [Review a private support summary and clear local data](docs/Private-support.md)
+
 - [Player download status and verification](https://github.com/eakhawkeye/Stillwind-Community/wiki/Installation-and-updates)
 - [Arrange displays and set up audio](https://github.com/eakhawkeye/Stillwind-Community/wiki/How-To)
 - [Set up lighting and schedules](https://github.com/eakhawkeye/Stillwind-Community/wiki/Lighting-and-schedules)
