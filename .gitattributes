@@ -1,4 +1,5 @@
 # Creator verification hashes the original LF bytes, including on Windows.
 creator/** text eol=lf
+publishing/** text eol=lf
 .agents/skills/stillwind/** text eol=lf
 tests/compatibility/** text eol=lf
