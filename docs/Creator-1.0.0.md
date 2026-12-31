@@ -2,6 +2,8 @@
 
 This release packages the authoring instructions, assets and scripts. It includes no Windows player, configured tools, browser or third-party binaries. It was tested on Windows x64 with the **1.8.4 development checker** and [HTML security v1](HTML-security-v1.md) policy `sw-html-1`. All 29 full preflight cases matched. Standard builds keep external HTML inactive. Use a trusted silent MP4 for playback.
 
+[Report a security concern privately or check for withdrawals](../SECURITY.md).
+
 ## Release record
 
 | Item | Approved value |

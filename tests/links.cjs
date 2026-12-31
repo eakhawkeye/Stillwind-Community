@@ -26,7 +26,7 @@ function index(root,wiki){
    throw Error('Expected a regular file at '+file)
   files.add(file)
   for(let d=path.posix.dirname(file);!dirs.has(d);d=path.posix.dirname(d))dirs.add(d)
-  if(!/\.md$/i.test(file)||!wiki&&!/^(README\.md$|docs\/|creator\/|tests\/|\.agents\/skills\/stillwind\/)/.test(file))continue
+  if(!/\.md$/i.test(file)||!wiki&&!/^((?:README|SECURITY)\.md$|docs\/|creator\/|tests\/|\.agents\/skills\/stillwind\/)/.test(file))continue
   if(fs.statSync(full).size>2*1024*1024)throw Error('Markdown too large: '+file)
   const ids=new Set(),lines=[]
   let fence=''
@@ -92,7 +92,7 @@ function resolve(book,file,target){
   if(page)local(wiki,(page[1]||'Home')+'.md',id)
   else if(item)local(repo,item[1],id)
   else if(!suffix)local(repo,'README.md',id)
-  else if(!/^\/(?:issues(?:\/new)?|archive\/(?:refs\/heads\/main|[a-f0-9]{40})\.zip)$/.test(suffix))
+  else if(!/^\/(?:issues(?:\/new)?|security\/advisories|archive\/(?:refs\/heads\/main|[a-f0-9]{40})\.zip)$/.test(suffix))
    throw Error('Unknown public page or revision: '+suffix)
  }else if(url.hostname==='raw.githubusercontent.com'){
   const raw=suffix.match(/^\/(?:main|[a-f0-9]{40})\/(.+)$/)
@@ -121,6 +121,21 @@ for(const book of [repo,wiki].filter(Boolean)){
  }
 }
 const throttled=new Set()
+const reporting=site+'/security/advisories'
+// No cookies, GitHub API token, submission or following a sign-in redirect.
+async function checkIntake(page){
+ const form=new URL(reporting+'/new')
+ if(!page.includes('href="'+form.pathname+'"')||!page.includes('Report a vulnerability'))
+  throw Error('Private reporting action unavailable to a visitor')
+ const r=await fetch(form,{redirect:'manual',credentials:'omit',signal:AbortSignal.timeout(15000)})
+ try{
+  const target=new URL(r.headers.get('location')||'',form)
+  if(![302,303].includes(r.status)||target.origin!==form.origin||target.pathname!=='/login'||
+     ![form.href,form.pathname].includes(target.searchParams.get('return_to')))
+   throw Error('Unexpected sign-in boundary for private report')
+  console.log('PASS signed-out reporting action and GitHub sign-in boundary. No submission or receipt test.')
+ }finally{if(r.body)await r.body.cancel()}
+}
 async function online(address,ids){
  let url=new URL(address)
  for(let hop=0;hop<=5;hop++){
@@ -136,7 +151,7 @@ async function online(address,ids){
     continue
    }
    if(!response.ok)throw Error('HTTP '+response.status)
-   if(ids.size){
+   if(ids.size||address===reporting){
     const chunks=[]
     let bytes=0
     for await(const chunk of response.body){
@@ -144,7 +159,9 @@ async function online(address,ids){
      if(bytes>4*1024*1024)throw Error('Page too large for fragment check')
      chunks.push(chunk)
     }
-    const anchors=new Set([...Buffer.concat(chunks).toString().matchAll(/\b(?:id|name)=["']([^"']+)["']/gi)].map(m=>m[1]))
+    const page=Buffer.concat(chunks).toString()
+    if(address===reporting)await checkIntake(page)
+    const anchors=new Set([...page.matchAll(/\b(?:id|name)=["']([^"']+)["']/gi)].map(m=>m[1]))
     for(const id of ids)if(!anchors.has(id)&&!anchors.has('user-content-'+id))throw Error('Missing online heading #'+id)
    }
    return
@@ -153,6 +170,7 @@ async function online(address,ids){
  throw Error('Too many redirects')
 }
 async function main(){
+ if(!repo.docs.has('SECURITY.md')||!targets.has(reporting))throw Error('Missing public security policy or reporting route')
  console.log(repo.docs.size+(wiki?.docs.size||0)+' documents, '+links+' links, '+targets.size+' distinct URLs')
  if(skipped)console.log(skipped+' wiki references without local page checks. Supply --wiki PATH for offline wiki checks.')
  if(values.online){
