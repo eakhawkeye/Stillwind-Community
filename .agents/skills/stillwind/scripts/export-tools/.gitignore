@@ -1,0 +1,4 @@
+node_modules/
+local.json
+ExportJob.exe
+scratch/

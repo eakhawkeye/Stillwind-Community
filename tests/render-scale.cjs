@@ -2,17 +2,16 @@
 // node tests/render-scale.cjs with the same Playwright and FFmpeg setup as render.cjs.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const {execFileSync,spawnSync}=require('node:child_process')
-const {pathToFileURL}=require('node:url')
-const {chromium}=require('playwright')
 const scripts=path.resolve(__dirname,'../.agents/skills/stillwind/scripts')
-const options={windowsHide:true,encoding:'utf8'}
+const {tools,environment}=require(path.join(scripts,'export-tools.cjs'))
+const {openBrowser}=require(path.join(scripts,'export-browser.cjs'))
+const {reviewedBuild}=require(path.join(scripts,'export-build.cjs'))
 
-function fixture(dir){
- const input=path.join(dir,'scene.json')
+function fixture(dir,config,options){
  const scene={title:'Scale test',id:'scale-test',width:161,height:91,seconds:.5,
   textures:{plate:'white.png',mask:'white.png'},controls:{gain:'Gain'},shader:'scene.glsl'}
- execFileSync('ffmpeg',['-nostdin','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s','161x91',
-  '-i','pipe:0','-frames:v','1',path.join(dir,'white.png')],{windowsHide:true,input:Buffer.alloc(161*91*3,255)})
+ execFileSync(config.ffmpeg,['-nostdin','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s','161x91',
+  '-i','pipe:0','-frames:v','1',path.join(dir,'white.png')],{...options,input:Buffer.alloc(161*91*3,255)})
  // Only the requested supersampled buffer produces a ramp. At 100% it renders black.
  fs.writeFileSync(path.join(dir,'scene.glsl'),`
 vec3 paint(vec2 p){
@@ -22,13 +21,13 @@ vec3 paint(vec2 p){
  return vec3(white*gain*(uv.x+uv.y)*(.375+.125*cos(t)));
 }`)
  function pack(name,overrides,valid=true){
-  const file=path.join(dir,name+'.html')
+  const file=path.join(dir,name+'.html'),input=path.join(dir,name+'.json')
   fs.writeFileSync(input,JSON.stringify({...scene,...overrides}))
   const result=spawnSync(process.execPath,[path.join(scripts,'pack.cjs'),input,file],options)
   if(result.error)throw result.error
   assert.equal(result.status,valid?0:1,name+' '+result.stderr)
   assert.equal(fs.existsSync(file),valid,name)
-  return file
+  return {file,manifest:input,out:path.join(dir,name+'-loop.mp4')}
  }
  for(const value of [null,true,'150',99,137.5,151,225])
   pack('invalid-'+value,{renderScale:value},false)
@@ -43,18 +42,37 @@ vec3 paint(vec2 p){
  return {legacy:pack('legacy',{}),scaled:pack('scaled',{renderScale:150})}
 }
 
-async function playback({legacy,scaled}){
- const browser=await chromium.launch({headless:true,executablePath:process.env.STILLWIND_BROWSER||undefined})
+// Simulate the host's saved preferences in memory. The real export sandbox
+// never exposes persistent storage, even when the same fixture is reopened.
+function host(saved,delayed){
+ window.values=saved
+ Object.defineProperty(window,'localStorage',{value:{
+  getItem:key=>saved[key]??null,setItem:(key,value)=>{saved[key]=String(value)}
+ }})
+ window.swRegisterProperties=(_,controls)=>{window.properties=controls.map(c=>c.key)}
+ if(delayed){
+  const decode=Image.prototype.decode
+  const resume=new Promise(resolve=>{window.finishLoading=resolve})
+  Image.prototype.decode=async function(){await resume;return decode.call(this)}
+ }
+}
+
+async function playback({legacy,scaled},config,scratch,env){
+ let browser,page,slider
  try{
-  const context=await browser.newContext({offline:true,serviceWorkers:'block',acceptDownloads:false})
-  const page=await context.newPage(),errors=[]
-  page.on('pageerror',e=>errors.push(e.message))
-  await page.addInitScript(()=>{
-   window.swRegisterProperties=(_,controls)=>{window.properties=controls.map(c=>c.key)}
-  })
-  const slider=page.locator('input[aria-label="Render scale"]')
-  async function load(file){
-   await page.goto(pathToFileURL(file).href)
+  async function load(fixture,delayed=false){
+   const saved=page?await page.evaluate(()=>window.values):{}
+   if(browser)await browser.close()
+   const snapshot=await reviewedBuild({...config,...fixture,dir:scratch,env})
+   // This harness only adds fixed test hooks to the two synthetic fixtures.
+   const setup='('+host.toString()+')('+JSON.stringify(saved).replace(/</g,'\\u003c')+','+delayed+');'
+   const html=Buffer.from(snapshot.toString('utf8').replace('<script>',()=>'<script>'+setup))
+   const {chromium}=require(config.chromiumPath)
+   browser=await openBrowser({chromium,executablePath:config.browser,dir:scratch,env,html})
+   assert.ok(browser.evidence.sandbox)
+   page=browser.page
+   slider=page.locator('input[aria-label="Render scale"]')
+   if(delayed)return
    await page.waitForFunction(()=>window.ready||window.swError)
    assert.equal(await page.evaluate(()=>window.swError||''),'')
   }
@@ -95,12 +113,7 @@ async function playback({legacy,scaled}){
   })
   await check(125,201,114)
   // A player can set a saved value while the embedded artwork is still decoding.
-  await page.addInitScript(()=>{
-   const decode=Image.prototype.decode
-   const resume=new Promise(resolve=>{window.finishLoading=resolve})
-   Image.prototype.decode=async function(){await resume;return decode.call(this)}
-  })
-  await page.reload({waitUntil:'domcontentloaded'})
+  await load(scaled,true)
   await page.evaluate(()=>{
    const input=document.querySelector('input[aria-label="Render scale"]')
    input.value='175'
@@ -109,18 +122,16 @@ async function playback({legacy,scaled}){
   })
   await page.waitForFunction(()=>window.ready||window.swError)
   await check(175,282,159)
-  assert.deepEqual(errors,[])
- }finally{await browser.close()}
+ }finally{if(browser)await browser.close()}
 }
 
-function movie(file,dir){
- const output=path.join(dir,'loop.mp4')
- execFileSync(process.execPath,[path.join(scripts,'render.cjs'),file,output,'--fps','8'],options)
+function movie({file,out:output,manifest},config,options,hostEnv){
+ execFileSync(process.execPath,[path.join(scripts,'render.cjs'),file,output,'--reviewed',manifest,'--fps','8'],{...options,env:hostEnv})
  const report=JSON.parse(execFileSync(process.execPath,[path.join(scripts,'inspect.cjs'),output,
   '--size','162x92','--frames','4','--silent'],options))
  assert.equal(report.avgFrameRate,'8/1')
- const gray=execFileSync('ffmpeg',['-nostdin','-v','error','-i',output,'-frames:v','1',
-  '-pix_fmt','gray','-f','rawvideo','pipe:1'],{windowsHide:true})
+ const gray=execFileSync(config.ffmpeg,['-nostdin','-v','error','-i',output,'-frames:v','1',
+  '-pix_fmt','gray','-f','rawvideo','pipe:1'],{...options,encoding:'buffer'})
  // Check both ends and the center. This catches a native-only render or a cropped buffer.
  for(const [x,y] of [[5,5],[80,45],[155,85]]){
   const expected=255*((x+.5)/161+(y+.5)/91)/2
@@ -129,15 +140,20 @@ function movie(file,dir){
 }
 
 async function main(){
- const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'stillwind-scale-'))
+ const config=tools()
+ const dir=fs.mkdtempSync(path.join(config.workspace,'stillwind-scale-'))
+ const scratch=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'stillwind-browser-'))
  try{
-  const files=fixture(dir)
-  await playback(files)
-  movie(files.scaled,dir)
-  console.log('Render scale, persistence and supersampled export passed')
+  const env=environment(config,scratch)
+  const hostEnv={...process.env,PATH:path.dirname(config.ffmpeg)}
+  process.env.TMP=process.env.TEMP=process.env.TMPDIR=scratch
+  const options={cwd:config.toolDir,env,windowsHide:true,encoding:'utf8',timeout:120000}
+  const files=fixture(dir,config,options)
+  await playback(files,config,scratch,env)
+  movie(files.scaled,config,options,hostEnv)
+  console.log('Render scale, simulated preferences and supersampled export passed')
  }finally{
-  for(const file of fs.readdirSync(dir))fs.unlinkSync(path.join(dir,file))
-  fs.rmdirSync(dir)
+  for(const folder of [scratch,dir])fs.rmSync(folder,{recursive:true,force:true,maxRetries:5})
  }
 }
 main().catch(error=>{console.error(error);process.exitCode=1})

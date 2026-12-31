@@ -70,4 +70,4 @@ For Classic wallpapers with **H → Render scale**, try 150% for finer detail or
 
 ## Tools for assistants
 
-The builders use Node.js 18.3+ and local FFmpeg and FFprobe with H.264 encoding. Exporting a procedural Classic loop or recording an interactive day tour also uses Playwright and a Chromium browser with WebGL 2 and appropriate video support. These are creation tools. People playing a finished wallpaper need only Stillwind. See [export and verification](../.agents/skills/stillwind/references/verification.md) for commands and [the skill](../.agents/skills/stillwind/SKILL.md) for the full workflow.
+The builders use Node.js 18.3+ with local FFmpeg and FFprobe. Browser export runs JavaScript and requires a reviewed local source project, Windows x64, Node.js 22+, pinned Playwright Core and a supported sandboxed Chrome 159 installation. Use the static checker for unfamiliar HTML. See [export and verification](../.agents/skills/stillwind/references/verification.md) for commands and [the skill](../.agents/skills/stillwind/SKILL.md) for the full workflow.

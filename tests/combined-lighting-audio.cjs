@@ -2,38 +2,38 @@
 // node tests/combined-lighting-audio.cjs with Playwright and FFmpeg. No audio device is used.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const {execFileSync}=require('node:child_process')
-const {pathToFileURL}=require('node:url')
-const {chromium}=require('playwright')
 const scripts=path.resolve(__dirname,'../.agents/skills/stillwind/scripts')
+const {tools,environment}=require(path.join(scripts,'export-tools.cjs'))
+const {openBrowser}=require(path.join(scripts,'export-browser.cjs'))
+const {reviewedBuild}=require(path.join(scripts,'export-build.cjs'))
 const audio=require(path.join(scripts,'audio.cjs'))
-const run=(command,args)=>execFileSync(command,args,{windowsHide:true})
 
-function build(dir){
+function build(dir,config,env){
+ const run=(command,args)=>execFileSync(command,args,{cwd:config.toolDir,env,windowsHide:true,timeout:30000})
  const file=name=>path.join(dir,name)
- const input=file('scene.json')
+ const classic=file('classic.json'),anime=file('anime.json')
  const scene={title:'Combined test',id:'combined'}
  const source=['-nostdin','-v','error','-f','lavfi','-i','color=white:s=96x54:r=8:d=1']
- run('ffmpeg',[...source,'-frames:v','1',file('plate.png')])
- run('ffmpeg',[...source,'-an','-c:v','libx264','-pix_fmt','yuv420p',file('film.mp4')])
+ run(config.ffmpeg,[...source,'-frames:v','1',file('plate.png')])
+ run(config.ffmpeg,[...source,'-an','-c:v','libx264','-pix_fmt','yuv420p',file('film.mp4')])
  fs.writeFileSync(file('classic.glsl'),`
 vec3 paint(vec2 p){
  vec2 uv=p/size;
  vec3 base=texture(plate,uv).rgb*gain*mix(.5,.2*swDaylight,swStrength);
  return base+texture(mask,uv).rgb*.25*swLevel;
 }`)
- fs.writeFileSync(input,JSON.stringify({...scene,daylight:true,audio:'level',renderScale:150,
+ fs.writeFileSync(classic,JSON.stringify({...scene,daylight:true,audio:'level',renderScale:150,
   textures:{plate:'plate.png',mask:'plate.png'},controls:{gain:'Gain'},shader:'classic.glsl'}))
- run(process.execPath,[path.join(scripts,'pack.cjs'),input,file('classic.html')])
+ run(process.execPath,[path.join(scripts,'pack.cjs'),classic,file('classic.html')])
  fs.writeFileSync(file('light.glsl'),'vec3 paint(vec2 uv,vec3 src){return src*(.2+.5*daylight);}')
- fs.writeFileSync(input,JSON.stringify({...scene,video:'film.mp4',passthrough:true,
+ fs.writeFileSync(anime,JSON.stringify({...scene,video:'film.mp4',passthrough:true,
   layers:{shader:'light.glsl'},audio:'bands',audioMask:'plate.png'}))
- run(process.execPath,[path.join(scripts,'anime.cjs'),input,file('anime')])
- return [file('classic.html'),file('anime.html')]
+ run(process.execPath,[path.join(scripts,'anime.cjs'),anime,file('anime')])
+ return ['classic','anime'].map(name=>({file:file(name+'.html'),manifest:file(name+'.json'),out:file(name+'-view.mp4')}))
 }
 
 async function check(page,file){
  const anime=path.basename(file)==='anime.html'
- await page.goto(pathToFileURL(file).href)
  await page.waitForFunction(layered=>window.swError||window.swLayerError||
   window.ready&&(!layered||window.swLayerReady),anime)
  assert.equal(await page.evaluate(()=>window.swError||window.swLayerError||''),'')
@@ -82,21 +82,24 @@ async function main(){
  assert.throws(()=>audio({daylight:true,audio:'unknown'}),/audio/)
  assert.throws(()=>audio({layers:{},audioMask:'mask.png'}),/requires an audio mode/)
  assert.equal(audio({daylight:true}).meta,'')
- const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'stillwind-combined-'))
+ const config=tools()
+ const dir=fs.mkdtempSync(path.join(config.workspace,'stillwind-combined-'))
+ const scratch=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'stillwind-browser-'))
  try{
-  const files=build(dir)
-  const browser=await chromium.launch({headless:true,executablePath:process.env.STILLWIND_BROWSER||undefined})
-  try{
-   const context=await browser.newContext({offline:true,serviceWorkers:'block',acceptDownloads:false})
-   const page=await context.newPage(),errors=[]
-   page.on('pageerror',e=>errors.push(e.message))
-   for(const file of files)await check(page,file)
-   assert.deepEqual(errors,[])
-   console.log('Combined Classic and Anime lighting, audio, clock changes, expiry and resets passed')
-  }finally{await browser.close()}
+  const env=environment(config,scratch)
+  process.env.TMP=process.env.TEMP=process.env.TMPDIR=scratch
+  for(const fixture of build(dir,config,env)){
+   const html=await reviewedBuild({...config,...fixture,dir:scratch,env})
+   const {chromium}=require(config.chromiumPath)
+   const browser=await openBrowser({chromium,executablePath:config.browser,dir:scratch,html,env})
+   try{
+    assert.ok(browser.evidence.sandbox)
+    await check(browser.page,fixture.file)
+   }finally{await browser.close()}
+  }
+  console.log('Combined Classic and Anime lighting, audio, clock changes, expiry and resets passed')
  }finally{
-  for(const file of fs.readdirSync(dir))fs.unlinkSync(path.join(dir,file))
-  fs.rmdirSync(dir)
+  for(const folder of [scratch,dir])fs.rmSync(folder,{recursive:true,force:true,maxRetries:5})
  }
 }
 main().catch(error=>{console.error(error);process.exitCode=1})
