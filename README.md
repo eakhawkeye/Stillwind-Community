@@ -4,7 +4,7 @@
 
 Make an animated wallpaper that fits the screens on your desk. Give your assistant an exact resolution or a Stillwind template, then let movement carry across the gaps between displays. Keep the original look, add a day/night cycle, react to computer audio or combine both effects in one HTML wallpaper.
 
-This repository contains the **Stillwind creation skill and help**. The Windows player is distributed separately.
+This repository contains the **Stillwind creation skill and help**. Public downloads of the Windows player are on hold. See [how to verify a future download and recover from a failed upgrade](docs/Verify-download.md).
 
 ## Install the skill
 
