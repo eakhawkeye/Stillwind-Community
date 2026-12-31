@@ -12,10 +12,10 @@ Use this when character acting and a detailed, independently lit environment bot
 
 Composite back to front offline. For straight RGB foreground F, plate B and coverage a in [0,1], each output pixel is `a*F + (1-a)*B`. Prefer linear light in a color-managed compositor. Place contact shadows below the actor and occluders above. Use the actual animated matte here, so gaps reveal the correct background on every frame.
 
-This simpler FFmpeg example blends in encoded RGB. It assumes matching colors, square pixels, a static 3840×2160 `plate.png` and 576 consistently registered 1536×864 straight RGBA files numbered `actor-0000.png` through `actor-0575.png`. For this example the centered offset is (1152, 648). Replace the plate size and anchor with your measured placement inside the correct display. Put this command on one line in an interactive shell in the private scene folder.
+This simpler FFmpeg example blends in encoded RGB. It assumes matching colors, square pixels, a static 3840×2160 `plate.png` and 576 consistently registered 1536×864 straight RGBA files numbered `actor-0000.png` through `actor-0575.png`. For this example the centered offset is (1152, 648). Replace the plate size and anchor with your measured placement inside the correct display. After [checking the toolchain](toolchain.md), set `$ffmpeg` to the absolute path of the pinned executable. Use this PowerShell example only for reviewed inputs in a private scene folder.
 
-```sh
-ffmpeg -n -v error -loop 1 -framerate 24 -i plate.png -framerate 24 -start_number 0 -i actor-%04d.png -filter_complex "[0:v][1:v]overlay=x=1152:y=648:shortest=1:format=rgb:alpha=straight[out]" -map "[out]" -frames:v 576 -an -c:v ffv1 -pix_fmt bgr0 composite.mkv
+```powershell
+& $ffmpeg -nostdin -n -v error -loop 1 -framerate 24 -i plate.png -framerate 24 -start_number 0 -i actor-%04d.png -filter_complex "[0:v][1:v]overlay=x=1152:y=648:shortest=1:format=rgb:alpha=straight[out]" -map "[out]" -frames:v 576 -an -c:v ffv1 -pix_fmt bgr0 composite.mkv
 ```
 
 Check available disk space first. Verify all 576 frames, 24 fps, 24 seconds and no missing or repeated poses. A gap in numbering can end the sequence early. For animated environments, render the matching plate sequence at the same cadence and dimensions. Preserve moving regions in the film in the next step.

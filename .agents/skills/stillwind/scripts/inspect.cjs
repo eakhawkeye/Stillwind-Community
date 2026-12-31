@@ -39,7 +39,8 @@ function html(file,override){
  const exe=override??(process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Programs','Stillwind','Stillwind.exe'))
  try{
   if(exe&&local(exe)&&path.basename(exe).toLowerCase()==='stillwind.exe'&&
-   path.normalize(exe).toLowerCase()===fs.realpathSync.native(exe).toLowerCase()&&fs.statSync(exe).isFile()){
+   path.normalize(exe).toLowerCase()===fs.realpathSync.native(exe).toLowerCase()&&fs.lstatSync(exe).isFile()&&
+   path.relative(path.dirname(exe),path.dirname(file))&&fs.lstatSync(exe).nlink===1){
    return inspectionResult(spawnSync(exe,['--inspect-html',file],{
     cwd:path.dirname(exe),shell:false,windowsHide:true,stdio:['ignore','pipe','pipe'],timeout:25000,maxBuffer:2*1024*1024
    }))
@@ -66,18 +67,19 @@ function delta(a,b){
 }
 
 async function movie(file){
+ const {ffmpeg,ffprobe,options}=require('./export-tools.cjs').mediaTools()
  const input=['-v','error','-protocol_whitelist','file','-f','mov','-i',file]
  const fields='stream=index,codec_type,codec_name,width,height,avg_frame_rate,duration:stream_disposition=attached_pic'
- const {streams}=JSON.parse(execFileSync('ffprobe',[...input,'-show_entries',fields,'-of','json'],{windowsHide:true}))
+ const {streams}=JSON.parse(execFileSync(ffprobe,[...input,'-show_entries',fields,'-of','json'],options))
  const video=streams.find(s=>s.codec_type==='video'&&!s.disposition?.attached_pic)
  if(!video)throw Error('No video stream')
  const audioStreams=streams.filter(s=>s.codec_type==='audio').length
  // Keep the first and most recent thumbnails only. Preserve even repeated frames.
  const scale=192/Math.max(video.width,video.height)
  const w=Math.max(1,Math.round(video.width*scale)),h=Math.max(1,Math.round(video.height*scale)),size=w*h,changes=[]
- const child=spawn('ffmpeg',['-nostdin','-xerror',...input,'-map','0:'+video.index,
+ const child=spawn(ffmpeg,['-nostdin','-xerror',...input,'-map','0:'+video.index,
   '-vf','scale='+w+':'+h+',format=gray','-fps_mode','passthrough','-f','rawvideo','pipe:1'],
-  {stdio:['ignore','pipe','inherit'],windowsHide:true})
+  {...options,stdio:['ignore','pipe','inherit']})
  let frames=0,first,last,rest=Buffer.alloc(0)
  await new Promise((resolve,reject)=>{
   child.once('error',reject)

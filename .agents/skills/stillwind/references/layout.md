@@ -4,7 +4,7 @@ For a pixel-size request, use the whole rectangle and deliver one full-canvas MP
 
 ## Measure the original PNG
 
-Run the commands from the private scene folder. Replace `<skill>` with the installed skill directory. The [layout helper](../scripts/layout.cjs) uses Node and local FFmpeg. Making the second movie also requires ffprobe and an FFmpeg build with libx264.
+Run the commands from the private scene folder. Replace `<skill>` with the installed skill directory. The [layout helper](../scripts/layout.cjs) needs only the reviewed Node executable for manual JSON. PNG templates and display previews require the [verified media tools](toolchain.md).
 
 ```text
 node "<skill>/scripts/layout.cjs" read template.png layout.json

@@ -17,10 +17,11 @@ const html=stem+'.html',mp4=stem+'.mp4'
 for(const name of [mp4,html,stem+'.assets'])if(fs.existsSync(name))throw Error('Use a fresh output stem: '+name)
 const asset=name=>fs.readFileSync(path.join(__dirname,'../assets',name),'utf8')
 // Restrict the input to self-contained video containers. Avoid following playlists.
+const {ffmpeg,ffprobe,options}=require('./export-tools.cjs').mediaTools()
 const args=['-v','error','-protocol_whitelist','file','-format_whitelist','mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi,mpeg,mpegts,ogg']
 const entries='stream=codec_type,codec_name,width,height,nb_frames,avg_frame_rate,duration,pix_fmt,sample_aspect_ratio,color_transfer:stream_side_data=rotation:format=format_name:format_tags=major_brand'
-const probe=f=>JSON.parse(execFileSync('ffprobe',[...args,'-show_entries',entries,'-of','json',f]))
-const run=(...cmd)=>execFileSync('ffmpeg',['-nostdin','-xerror',...args,...cmd],{maxBuffer:64*1024*1024})
+const probe=f=>JSON.parse(execFileSync(ffprobe,[...args,'-show_entries',entries,'-of','json',f],options))
+const run=(...cmd)=>execFileSync(ffmpeg,['-nostdin','-xerror',...args,...cmd],{...options,maxBuffer:64*1024*1024})
 const source=probe(src),input=source.streams.find(s=>s.codec_type==='video')
 if(!input)throw Error('No video stream')
 if(input.side_data_list?.some(s=>s.rotation)||input.sample_aspect_ratio&&input.sample_aspect_ratio!=='1:1')
@@ -31,7 +32,7 @@ const {width=input.width,height=input.height}=m
 if(![width,height].every(x=>Number.isInteger(x)&&x>=2&&x<=16384))throw Error('Use integer dimensions from 2 to 16384')
 const right=width%2,bottom=height%2,encodedWidth=width+right,encodedHeight=height+bottom
 let count=Number(input.nb_frames)
-if(!Number.isInteger(count))count=Number(execFileSync('ffprobe',[...args,'-count_frames','-select_streams','v:0','-show_entries','stream=nb_read_frames','-of','csv=p=0',src]))
+if(!Number.isInteger(count))count=Number(execFileSync(ffprobe,[...args,'-count_frames','-select_streams','v:0','-show_entries','stream=nb_read_frames','-of','csv=p=0',src],options))
 const total=count-trimStart-trimEnd
 if(!Number.isSafeInteger(total)||total<2)throw Error('Check frame count and trims')
 function verify({streams,format}){
