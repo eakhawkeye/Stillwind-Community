@@ -60,6 +60,8 @@ The builders already embed these declarations. A custom page must place each req
 <meta name="stillwind-spectrum" content="bands-v1">
 ```
 
+The development build checks both the reviewed source and the current top-level document. An implicit head is valid. Missing, duplicated, late, misplaced or invalid level tags disable both signals. An invalid spectrum declaration leaves valid levels available. Inserting a tag from a script cannot add support.
+
 Listen for these one-way `CustomEvent` signals on `window`.
 
 | Event | Payload | Cadence |
@@ -83,7 +85,9 @@ The listener expires each stream independently after 300 ms without fresh data. 
 
 Stillwind owns consent, the output and the lighting mode. The selected playback mix can include calls and other apps. Do not request devices, record audio, transmit or log readings, or call private host functions. HTML approval alone gives no audio permission. Only eligible desktop players and explicit Live Preview receive authorized events. A shared span follows the first display's H settings. Independent H scopes can use different outputs.
 
-Select **Audio** and open its gear. Confirm a playback output for the approved wallpaper. **Show live frequency spectrum** draws the host's plot. Also enable **Share 32 frequency bands with this wallpaper** for frequency effects. Defaults can preselect these choices. The user still confirms Audio for each scope. Use the **Time of Day** gear to configure lighting independently. Tray **Stop audio response** revokes grants while lighting continues.
+On builds that allow external playback, open the **Audio** gear and confirm the approved wallpaper’s output and display scope. **Show local frequency spectrum** draws the graph in Stillwind. Device and graph suggestions never grant access or select band sharing.
+
+Frequency effects require a separate choice. Select **Share 32 frequency bands with this wallpaper**, save and review the confirmation. Scripts could retain readings from any app on the selected output. The wallpaper receives no samples or device identifiers. Band sharing starts off for a new or changed scene, a different device or independent scope, and after tray **Stop audio response**. Stopping revokes audio grants and leaves lighting alone. Older players may offer different defaults. Check every selection before saving.
 
 **Older versions** — Stillwind v1.8.1 and v1.8.2 suspend lighting during Audio. Use v1.8.3 or later to run both at once. Some older exports also ignore audio while `window.swTime` is set. Rebuild these from their trusted sources with the updated listener when both behaviors are requested.
 

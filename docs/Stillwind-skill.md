@@ -56,11 +56,15 @@ The assistant checks the first version at full size on each display, including c
 | Full MP4 | One silent loop of the whole composition. Watch the join. |
 | Display preview MP4, with a template | Black covers areas outside your monitors. Watch a crossing to check the timing. |
 
-Choose **+ Add**, select the HTML, open **H Controls** and choose **Apply wallpaper**. For a template, target the same saved arrangement. Check **Use this size for playback**, centered framing and 100% zoom. A one-pixel codec pad on the movie's right or bottom edge is cropped away in the HTML.
+Choose **+ Add** and read the HTML review. If your build keeps external HTML inactive, use the trusted silent movie. Only use **H Controls** and **Apply wallpaper** for a reviewed scene when playback is available. For a template, target the same saved arrangement. Check **Use this size for playback**, centered framing and 100% zoom. A one-pixel codec pad on the movie's right or bottom edge is cropped away in the HTML.
+
+With versioned scene storage, edits to the HTML or a served asset start a new version. The shared H settings apply only to that version and display scope. In **Properties**, you can copy compatible named sliders and switches from an earlier version. Review the draft and choose **Apply** to share those values with the current scene. Browser storage and permissions never transfer this way.
+
+**Wallpaper Settings → Forget scene** clears that file’s H values, cached poster and permissions across displays. It keeps your original, link and assignments. **Settings → Tools → Reset wallpaper permissions** stops all HTML, clears all grants and Audio defaults, and keeps H settings and posters. Uninstalling is not a privacy reset. Old shared browser data, preserved recovery files and separate backups can remain on the PC.
 
 Use **H** for controls, **Space** to pause, **R** to reset and **F** for fullscreen in the preview. For a repeating day, select **Time of Day**, open the gear, choose **Adaptive → Accelerated** and set the length of a day. **Preview day (60s)** in H is temporary.
 
-For sound reactions, select **Audio**, open the gear and authorize a playback output for the trusted wallpaper. Frequency effects also need permission to share the 32 bands. Lighting can stay on while you listen. When the sound stops, the scene keeps its current lighting. Both MP4 previews are silent.
+On builds that allow external playback, select **Audio** and open the gear to authorize a playback output for the trusted wallpaper. The local graph alone shares no frequency bands. For frequency effects, separately confirm [sharing 32 bands](../.agents/skills/stillwind/references/audio.md) for the chosen output, wallpaper version and display scope. Scripts could retain readings from other apps on that output. Lighting can stay on while you listen. Both MP4 previews are silent.
 
 Stillwind v1.8.1 and v1.8.2 suspend lighting during Audio. To use both at once, use Stillwind v1.8.3 or later and a wallpaper authored for both. Older HTML files that ignore audio during lighting may need to be rebuilt with the updated skill.
 
