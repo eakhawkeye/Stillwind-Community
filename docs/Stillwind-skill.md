@@ -46,6 +46,17 @@ Use Stillwind to animate my attached lake illustration at 1200 × 1920. Give the
 
 For more examples, see [Wallpaper creators](https://github.com/eakhawkeye/Stillwind-Community/wiki/Wallpaper-creators) and [How-To](https://github.com/eakhawkeye/Stillwind-Community/wiki/How-To).
 
+### Optional workflow in development
+
+[Anchor-Based Modular Animation](../.agents/skills/stillwind/references/anchor-animation.md) gives a character a quiet default loop and occasional gestures called idle breakers. Every clip returns to the same drawing so you can [add a gesture later](../.agents/skills/stillwind/references/anchor-animation.md#add-an-idle-breaker) while keeping the earlier clips. The guide and optional player are development additions outside the pinned 1.0.0 kit. Live scheduling requires a custom scene and a compatible player. A silent MP4 can show the actions in a fixed order.
+
+```text
+Plan an anchor-based modular wallpaper. Keep the character breathing by the window.
+Every four idle loops have her tuck back her hair. Every seven, have her call a
+light up from the lower display. Give each action its own frequency control in H.
+Keep the planet turning through every transition. Save the anchor for future actions.
+```
+
 ## 3. Review and apply
 
 Before sharing, [check the final HTML and every separate media file](Publishing.md), including passthrough movies, masks, textures, posters and flattened previews. Prepare new review copies and inspect the resulting package again. Confirm titles, rights and credits separately.

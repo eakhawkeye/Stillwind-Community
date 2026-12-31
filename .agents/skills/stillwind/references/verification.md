@@ -8,6 +8,7 @@ Use a private scene directory. In all examples `node` means the absolute path of
 | --- | --- | --- |
 | [Classic](classic.md) | Render the packaged HTML once in Original | Mask the primary movie or a rendered day tour |
 | [Anime](anime.md) or [hybrid](hybrid.md) | Use the finished MP4 from the builder | Mask that movie or a rendered day tour |
+| [Anchor-Based Modular Animation](anchor-animation.md#prove-the-joins-and-deliver) | Prepare a finite, seamless tour covering every module | Mask the tour and check cross-display cues |
 
 Always include the standalone HTML. The primary MP4 should show the whole scene, including the action linking displays. If an essential effect lives only in the HTML, capture an appropriate representative look for the primary movie. Keep any replaced file or tour intermediate in the work folder. For audio, show the resting loop and test reactions separately with synthetic events. Never record the user's playback. For a day/night template, prefer a day tour for the masked preview. Make clear which behavior remains live only in HTML.
 
