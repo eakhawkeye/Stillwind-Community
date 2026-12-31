@@ -20,7 +20,7 @@ Choose a route that fits the brief and available tools.
 
 Use the connected workflow only when the user chose it. Read its current provider instructions, supported model settings, upload requirements, allowance and quote. Confirm the actual renderer when an exact model was requested. If the connection, model or desired endpoint control is unavailable, explain the limitation. Continue with approved local work.
 
-- Give a concise shot plan. Confirm which assets can leave the device and where they will go. Upload just the necessary approved artwork. Keep private labels, paths, unneeded references and metadata out of the submission.
+- Give a concise shot plan. Obtain explicit permission for the destination and exact prompt, files and metadata before sending anything, even for free jobs. Upload just the necessary approved artwork. Keep private labels, paths, unneeded references and metadata out of the submission.
 - Choose duration, frame rate, aspect and highest useful source resolution from the actual options and budget. Prefer one uninterrupted silent take. When supported, use the same reviewed frame as both endpoints. Keep the reference roles distinct.
 - Inspect the current total for those settings. Obtain approval covering the quoted cost and take count before spending. Reuse the approved quote when supported. An earlier free generation gives no guarantee about the next one. A paid retry, provider change or material quality change needs its own agreement.
 - Submit once. Save the job ID privately and monitor that job through completion. Recover it after an interruption. Retrieve the original media via an authorized download and verify the local stream. Keep temporary addresses and job details out of the wallpaper.
@@ -40,7 +40,7 @@ Reserve precisely timed crossings and reactions for local animation where needed
 
 ## Package a scene
 
-Use Node.js and current FFmpeg with libx264 and FFprobe on PATH. Keep the UTF-8 manifest, movie and any shader or texture files in one private project directory. Use relative paths within that directory. Copy relevant templates there for customization. Start with a fresh output stem without an extension.
+Use the [verified toolchain](toolchain.md). The builder checks the configured FFmpeg and FFprobe paths and hashes before media processing. Keep the UTF-8 manifest, movie and any shader or texture files in one private project directory. Use relative paths within that directory. Copy relevant templates there for customization. Start with a fresh output stem without an extension.
 
 ```json
 {

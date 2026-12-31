@@ -1,0 +1,206 @@
+{
+  "policy": "sw-html-1",
+  "cases": [
+    {
+      "name": "implicit-head",
+      "status": "review",
+      "rules": ["info:DATA-01"],
+      "html": "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Café</title><meta name=\"stillwind-audio\" content=\"level-v1\"><script>const shade = 0.5</script></html>"
+    },
+    {
+      "name": "explicit-head",
+      "status": "review",
+      "rules": ["info:DATA-01", "info:DATA-01"],
+      "html": "<!doctype html><html><head><meta name=\"stillwind-audio\" content=\"level-v1\"><meta name=\"stillwind-spectrum\" content=\"bands-v1\"></head><body><canvas></canvas></body></html>"
+    },
+    {
+      "name": "bands-alone",
+      "status": "review",
+      "rules": ["warning:DATA-01"],
+      "html": "<meta name=\"stillwind-spectrum\" content=\"bands-v1\">"
+    },
+    {
+      "name": "late-level",
+      "status": "review",
+      "rules": ["warning:DATA-01"],
+      "html": "<script>const hue = 120</script><meta name=\"stillwind-audio\" content=\"level-v1\">"
+    },
+    {
+      "name": "duplicate-level",
+      "status": "review",
+      "rules": ["warning:DATA-01"],
+      "html": "<meta name=\"stillwind-audio\" content=\"level-v1\"><meta name=\"stillwind-audio\" content=\"level-v1\">"
+    },
+    {
+      "name": "unknown-bands",
+      "status": "review",
+      "rules": ["info:DATA-01", "warning:DATA-01"],
+      "html": "<meta name=\"stillwind-audio\" content=\"level-v1\"><meta name=\"stillwind-spectrum\" content=\"bands-v2\">"
+    },
+    {
+      "name": "local-assets",
+      "status": "review",
+      "rules": [],
+      "html": "<!doctype html><link rel=\"stylesheet\" href=\"Scene.assets/style/main.css\"><script type=\"module\">import {shade} from './Scene.assets/main.mjs'; fetch('Scene.assets/data/palette.json')</script>",
+      "assets": {
+        "style/main.css": "@import \"shared/colors.css\";",
+        "style/shared/colors.css": "body { color: navy }",
+        "data/palette.json": "{\"shade\":\"navy\"}",
+        "main.mjs": "export {shade} from './lib/color.mjs'",
+        "lib/color.mjs": "export const shade = 'navy'",
+        "notes.txt": "Planning note",
+        "old.html": "<p>Previous draft</p>"
+      },
+      "generate": "inventory"
+    },
+    {
+      "name": "embedded-png",
+      "status": "review",
+      "rules": [],
+      "html": "<img alt=\"Swatch\" src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAC0lEQVR4nGNgQAYAAA4AAamRc7EAAAAASUVORK5CYII=\">"
+    },
+    {
+      "name": "storage",
+      "status": "review",
+      "rules": ["info:DATA-02"],
+      "html": "<script>localStorage.getItem('shade')</script>"
+    },
+    {
+      "name": "missing-asset",
+      "status": "blocked",
+      "rules": ["blocked:DEP-02"],
+      "html": "<link rel=\"stylesheet\" href=\"Scene.assets/missing.css\">"
+    },
+    {
+      "name": "unsupported-type",
+      "status": "blocked",
+      "rules": ["blocked:DEP-02"],
+      "html": "<img src=\"Scene.assets/plate.bmp\">",
+      "assets": {
+        "plate.bmp": "not a served asset"
+      }
+    },
+    {
+      "name": "external-dependency",
+      "status": "blocked",
+      "rules": ["blocked:DEP-01"],
+      "html": "<img src=\"https://example.invalid/sky.png\">"
+    },
+    {
+      "name": "unsupported-data",
+      "status": "blocked",
+      "rules": ["blocked:DEP-03"],
+      "html": "<img src=\"data:text/plain;base64,SGVsbG8=\">"
+    },
+    {
+      "name": "form",
+      "status": "blocked",
+      "rules": ["blocked:CAP-01"],
+      "html": "<form></form>"
+    },
+    {
+      "name": "unknown-dependency",
+      "status": "incomplete",
+      "rules": ["incomplete:JS-01"],
+      "html": "<script>fetch(assetName)</script>"
+    },
+    {
+      "name": "unfinished-script",
+      "status": "incomplete",
+      "rules": ["incomplete:JS-02"],
+      "html": "<script>const shade = ;</script>"
+    },
+    {
+      "name": "ambiguous-attribute",
+      "status": "incomplete",
+      "rules": ["incomplete:HTML-01"],
+      "html": "<p id=\"a\" id=\"b\">Swatch</p>"
+    },
+    {
+      "name": "invalid-utf8",
+      "status": "blocked",
+      "rules": ["blocked:PKG-02"],
+      "generate": "utf8"
+    },
+    {
+      "name": "text-limit",
+      "status": "review",
+      "rules": [],
+      "generate": "text",
+      "amount": 2097152
+    },
+    {
+      "name": "text-over",
+      "status": "incomplete",
+      "rules": ["incomplete:SCAN-02"],
+      "generate": "text",
+      "amount": 2097153
+    },
+    {
+      "name": "depth-limit",
+      "status": "review",
+      "rules": [],
+      "generate": "depth",
+      "amount": 12
+    },
+    {
+      "name": "depth-over",
+      "status": "blocked",
+      "rules": ["blocked:PKG-03"],
+      "generate": "depth",
+      "amount": 13
+    },
+    {
+      "name": "entries-limit",
+      "status": "review",
+      "rules": [],
+      "generate": "entries",
+      "amount": 512,
+      "full": true
+    },
+    {
+      "name": "entries-over",
+      "status": "blocked",
+      "rules": ["blocked:PKG-03"],
+      "generate": "entries",
+      "amount": 513,
+      "full": true
+    },
+    {
+      "name": "bytes-limit",
+      "status": "review",
+      "rules": [],
+      "generate": "bytes",
+      "amount": 134217728,
+      "full": true
+    },
+    {
+      "name": "bytes-over",
+      "status": "blocked",
+      "rules": ["blocked:PKG-03"],
+      "generate": "bytes",
+      "amount": 134217729,
+      "full": true
+    },
+    {
+      "name": "creator-classic",
+      "status": "review",
+      "rules": ["info:DATA-01", "info:DATA-02", "warning:DEP-04"],
+      "generate": "classic"
+    },
+    {
+      "name": "creator-anime",
+      "status": "review",
+      "rules": ["info:DATA-02", "warning:DEP-04"],
+      "generate": "anime",
+      "full": true
+    },
+    {
+      "name": "creator-hybrid",
+      "status": "review",
+      "rules": ["info:DATA-01", "info:DATA-01", "info:DATA-02", "warning:DEP-04"],
+      "generate": "hybrid",
+      "full": true
+    }
+  ]
+}

@@ -52,9 +52,10 @@ function readJson(input){
 // Keep a one-byte map of the exporter's two exact outline colors, even on large canvases.
 async function outlines(input,width,height){
  const pixels=new Uint8Array(width*height)
- const child=spawn('ffmpeg',['-nostdin','-v','error','-xerror','-protocol_whitelist','file',
+ const {ffmpeg,options}=require('./export-tools.cjs').mediaTools()
+ const child=spawn(ffmpeg,['-nostdin','-v','error','-xerror','-protocol_whitelist','file',
   '-f','png_pipe','-i',input,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','pipe:1'],
-  {stdio:['ignore','pipe','inherit'],windowsHide:true})
+  {...options,stdio:['ignore','pipe','inherit']})
  let count=0,rest=Buffer.alloc(0)
  await new Promise((resolve,reject)=>{
   child.once('error',reject)
@@ -119,7 +120,8 @@ function preview(layout,input,output){
  if(fs.lstatSync(target,{throwIfNoEntry:false}))throw Error('Output file already exists')
  const source=['-v','error','-protocol_whitelist','file','-f','mov','-i',local(input,'.mp4')]
  const fields='stream=codec_type,width,height,sample_aspect_ratio:stream_disposition=attached_pic:stream_side_data=rotation'
- const {streams}=JSON.parse(execFileSync('ffprobe',[...source,'-show_entries',fields,'-of','json'],{windowsHide:true}))
+ const {ffmpeg,ffprobe,options}=require('./export-tools.cjs').mediaTools()
+ const {streams}=JSON.parse(execFileSync(ffprobe,[...source,'-show_entries',fields,'-of','json'],options))
  const video=streams[0]
  if(streams.length!==1||video.codec_type!=='video'||video.disposition?.attached_pic)
   throw Error('Expected one video stream and no audio or other tracks')
@@ -144,10 +146,10 @@ function preview(layout,input,output){
   }
   mask(w)
  }
- execFileSync('ffmpeg',['-nostdin','-n','-xerror',...source,'-map','0:v:0','-an','-map_metadata','-1',
+ execFileSync(ffmpeg,['-nostdin','-n','-xerror',...source,'-map','0:v:0','-an','-map_metadata','-1',
   '-map_chapters','-1','-vf',filters.join(','),'-fps_mode','passthrough','-c:v','libx264',
   '-crf','16','-pix_fmt','yuv420p','-movflags','+faststart',target],
-  {windowsHide:true,stdio:['ignore','ignore','inherit']})
+  {...options,stdio:['ignore','ignore','inherit']})
 }
 
 async function main([action,...args]){
