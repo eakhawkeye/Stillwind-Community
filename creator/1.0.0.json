@@ -1,0 +1,182 @@
+{
+  "format": 1,
+  "version": "1.0.0",
+  "repository": "eakhawkeye/Stillwind-Community",
+  "commit": "006120392a353455dd77712725d2ca58852461ac",
+  "root": ".agents/skills/stillwind",
+  "policy": "sw-html-1",
+  "compatibility": "Windows x64 1.8.4 development checker. External HTML playback disabled in the standard build.",
+  "verifierSha256": "f18bdc7124826231d6607c85c3504d0dd60889a925f8c3e313c77e4d811ffc5a",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 9120,
+      "sha256": "6783660f7d7997024b76285fbb5204a45cc96784b760d4a2a0266451354b841d"
+    },
+    {
+      "path": "agents/openai.yaml",
+      "bytes": 303,
+      "sha256": "9fdbaee12a571f25c7493207469c1703da008719f1b14a47afc08a61b909eb93"
+    },
+    {
+      "path": "assets/anime.html",
+      "bytes": 10606,
+      "sha256": "464e5c513f75c7c9dc32f07bc7b37ce9bfa77df66d960400a030d4a040476a90"
+    },
+    {
+      "path": "assets/audio.js",
+      "bytes": 1974,
+      "sha256": "a92f889a4a93500d530a29dc156ca511840c62dbe3cceb6b07da82284f66f7d7"
+    },
+    {
+      "path": "assets/coast.glsl",
+      "bytes": 9139,
+      "sha256": "a81dd7ddaafe60bd27c18df699d08de08a8545cefbb10f121f0f3bea08d6b9a6"
+    },
+    {
+      "path": "assets/hybrid.glsl",
+      "bytes": 999,
+      "sha256": "56844ea9a4e98a734f44db0b2d8df95d6e51fb29ccbf37b1e06eaeead9b66c0d"
+    },
+    {
+      "path": "assets/layers.js",
+      "bytes": 6335,
+      "sha256": "6743f8d900ef7aaeae6695096f049b4540a18566d37ceb58969813c97cdd94db"
+    },
+    {
+      "path": "assets/time.js",
+      "bytes": 13128,
+      "sha256": "814af318cbd0ef123cfcbd6781d99fa11bf90b0b048f84606700228867884d03"
+    },
+    {
+      "path": "references/anime.md",
+      "bytes": 10762,
+      "sha256": "7e74a9e1fddc15af0c1a77ec92c1fe37eae379683370f15f24493f95542c4ec0"
+    },
+    {
+      "path": "references/audio.md",
+      "bytes": 9579,
+      "sha256": "2c0879c41030ca5100a1d0b121464fbb9a535052ec1d4fbbf4d18f5220ffec7a"
+    },
+    {
+      "path": "references/classic.md",
+      "bytes": 11185,
+      "sha256": "187be350e00a2a8394839a88910dd23f1ef1ab09815059aea509e2490e42eac4"
+    },
+    {
+      "path": "references/daylight.md",
+      "bytes": 10445,
+      "sha256": "87d5f8d93c6194825ddb3e17e798ae07a27e38f1a5cd74b9a73ce320035233da"
+    },
+    {
+      "path": "references/hybrid.md",
+      "bytes": 7266,
+      "sha256": "68195698f8223f6ee8b3095f97918412f6560c7958be626e44e2a8fc994234a4"
+    },
+    {
+      "path": "references/layout.md",
+      "bytes": 4645,
+      "sha256": "8b27a3824b415160e4e328c4bcad8645da9ad762b96c3ef3c951e3ab94d720e5"
+    },
+    {
+      "path": "references/motion.md",
+      "bytes": 8442,
+      "sha256": "0018b8cdf10bc7eff3d8bdec0cc9920507a8da94e83b6751b346ed3388b698dc"
+    },
+    {
+      "path": "references/resolution.md",
+      "bytes": 9011,
+      "sha256": "c5df5865ee8c29d1ea15fb6cc3f14fe046a5ca9a584305efd7c4ff7b77012aa2"
+    },
+    {
+      "path": "references/toolchain.md",
+      "bytes": 9137,
+      "sha256": "bf28894981d729ae5a37ea6c870d71ea244cbc1483ed89d3c4ba8c8745ab1690"
+    },
+    {
+      "path": "references/verification.md",
+      "bytes": 13163,
+      "sha256": "a08130730635f3db627c4cb295ca06da57573a6ef13f68be21d91bab74ae6ed1"
+    },
+    {
+      "path": "scripts/anime.cjs",
+      "bytes": 8247,
+      "sha256": "27a70737497a32c9ed5ae3e826b728492f9d16220f3d4edf539aee74d3711858"
+    },
+    {
+      "path": "scripts/audio.cjs",
+      "bytes": 773,
+      "sha256": "e03ea99a23ddcbf81984f1616162c15d5439609ccc11206365fb899208777149"
+    },
+    {
+      "path": "scripts/export-browser.cjs",
+      "bytes": 6047,
+      "sha256": "6df5acd7cc230b381bc020c1f5f629b4329077f038757ee0a7a7b81f96478361"
+    },
+    {
+      "path": "scripts/export-build.cjs",
+      "bytes": 6119,
+      "sha256": "0adcf548c7a574471a5874c22b896de5ee29b841efba4272c7e00abeb4793e9c"
+    },
+    {
+      "path": "scripts/export-tools.cjs",
+      "bytes": 6820,
+      "sha256": "1a67062590c3f5e12e8ba39843cf32c9a57bcf96062bbfb277db33a7d9b5a1cb"
+    },
+    {
+      "path": "scripts/export-tools/.gitignore",
+      "bytes": 48,
+      "sha256": "d32d03511b13634b47ab9f52598bd64b9ad7ba0cc74448abdb4c8817a9b3e3a0"
+    },
+    {
+      "path": "scripts/export-tools/ExportJob.cs",
+      "bytes": 6571,
+      "sha256": "0c7b9c04fd6e34a4b920b892c5c6e228524d70cf31479964f8c00801773fd344"
+    },
+    {
+      "path": "scripts/export-tools/package-lock.json",
+      "bytes": 700,
+      "sha256": "7e18bcf1f7152c56e476d63c3e1fd68d403e38e0aabd9adeea9dcf6650446a61"
+    },
+    {
+      "path": "scripts/export-tools/package.json",
+      "bytes": 137,
+      "sha256": "85c60490b2ff238403cec2553df8fbaeedb84cbda354eb3ad00aec8a10eca1a3"
+    },
+    {
+      "path": "scripts/export-worker.cjs",
+      "bytes": 6830,
+      "sha256": "3e8839cf7bbcdb23017e51cb9717b384b04862eb5f947675afbd8ccca3e56835"
+    },
+    {
+      "path": "scripts/inspect.cjs",
+      "bytes": 7146,
+      "sha256": "6d05d87358563f5984e938c75a551a71540c607bb08423b479c187a0a36a2711"
+    },
+    {
+      "path": "scripts/layers.cjs",
+      "bytes": 1293,
+      "sha256": "b8079da071907a3e5424f8b21c78bda5d195d9e38171afbddaffaf70c0da1cb6"
+    },
+    {
+      "path": "scripts/layout.cjs",
+      "bytes": 7616,
+      "sha256": "d0e1b70ee6da0f2f4255ac991878054df62a8d3f6aa447e640a3f3580054648d"
+    },
+    {
+      "path": "scripts/pack.cjs",
+      "bytes": 13301,
+      "sha256": "787f811891c0c20b00bd4825ec227821e782be240d933077b789563d3291dc76"
+    },
+    {
+      "path": "scripts/paths.cjs",
+      "bytes": 669,
+      "sha256": "8bb9987b9a0027ed66c936f0da1815cad2d62cc6a5ae41476f42fdcb44c74172"
+    },
+    {
+      "path": "scripts/render.cjs",
+      "bytes": 2275,
+      "sha256": "d43af3ef7182105c186ce9437e0377db3d7da65e52e7e5d78d89cdb02084d09a"
+    }
+  ]
+}
