@@ -1,6 +1,8 @@
 # Stillwind Community
 
-[Help Wiki](https://github.com/eakhawkeye/Stillwind-Community/wiki) · [Wallpaper creation guide](docs/Stillwind-skill.md) · [Browse the skill](https://github.com/eakhawkeye/Stillwind-Community/tree/006120392a353455dd77712725d2ca58852461ac/.agents/skills/stillwind) · [Report an issue](https://github.com/eakhawkeye/Stillwind-Community/issues)
+[Help Wiki](https://github.com/eakhawkeye/Stillwind-Community/wiki) · [Wallpaper creation guide](docs/Stillwind-skill.md) · [Browse the skill](https://github.com/eakhawkeye/Stillwind-Community/tree/006120392a353455dd77712725d2ca58852461ac/.agents/skills/stillwind) · [Security policy](SECURITY.md)
+
+**Unsafe wallpaper, suspect download or security issue?** Sign in to [Security Advisories](https://github.com/eakhawkeye/Stillwind-Community/security/advisories) and choose **Report a vulnerability**. Use a short private description. No HTML, personal media, settings or logs are needed. We aim to acknowledge reports within three business days.
 
 Make an animated wallpaper that fits the screens on your desk. Give your assistant an exact resolution or a Stillwind template, then let movement carry across the gaps between displays. Keep the original look, add a day/night cycle, react to computer audio or combine both effects in one HTML wallpaper.
 
@@ -39,4 +41,4 @@ With compatible playback and separate permission to share 32 frequency bands fro
 - [Set up lighting and schedules](https://github.com/eakhawkeye/Stillwind-Community/wiki/Lighting-and-schedules)
 - [Troubleshoot playback](https://github.com/eakhawkeye/Stillwind-Community/wiki/Troubleshooting)
 
-The issue tracker is public. Remove account details, personal paths, location information and private artwork before sharing examples.
+Use [public issues](https://github.com/eakhawkeye/Stillwind-Community/issues) only for ordinary bugs and feature requests. Keep security reports, personal details, paths, locations and artwork off the public tracker.
