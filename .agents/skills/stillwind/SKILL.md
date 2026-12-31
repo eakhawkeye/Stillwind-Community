@@ -29,6 +29,8 @@ Get a usable target before generation. A ratio alone has no pixel size. Resolve 
 
 ## Build in this order
 
+Browser export executes JavaScript. Use only reviewed source in the separately configured private workspace and pass its JSON with `--reviewed`. Never render an unfamiliar file for inspection. Use the [static checker](references/verification.md#inspect-html-without-running-it) instead. If sandbox verification fails, stop the export.
+
 1. **Choose the motion.** Preserve the requested workflow. Use [Classic](references/classic.md) for local layers, rigs and procedural effects, [Anime](references/anime.md) for a movie or directed character performance, or [hybrid compositing](references/hybrid.md) for a separate performance on a detailed plate. Anime art can use any of them. Follow [motion and modeling](references/motion.md) as needed.
 2. **Secure the inputs.** Work in a private scene folder outside the skill. Review manifests, paths, shaders and rights to source material. Use approved assets and available tools. Check live model capabilities. With consent, consider Higgsfield Anime Studio for anime acting. Confirm destination and inputs before upload and the quoted cost, settings and number of takes before spending. Never assume a paid retry is approved. No tool access means no claim of generation.
 3. **Prepare the core animation at final scale.** Follow [source quality](references/resolution.md). Fit or extend the composition, get the best original and upscale early when useful. Lock the registered framing, cadence and seamless loop. Render fine local details at target size. Verify a complete clean scene without adaptive effects.

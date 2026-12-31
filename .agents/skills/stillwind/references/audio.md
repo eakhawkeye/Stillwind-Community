@@ -89,7 +89,7 @@ Select **Audio** and open its gear. Confirm a playback output for the approved w
 
 ## Verify the scene
 
-Open the HTML in a standalone browser. Select Original in H, keep playback running and try one event at a time in the console. This tests the page without using a device.
+Use this console test only with your own reviewed local build. Inspect unfamiliar HTML with the static checker and leave it unopened. Select Original in H, keep playback running and try one event at a time in the console. This tests the page without using a device.
 
 ```js
 function pulse(level) {

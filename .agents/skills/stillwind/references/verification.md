@@ -35,18 +35,39 @@ The default executable is `%LOCALAPPDATA%\Programs\Stillwind\Stillwind.exe`. For
 
 ## Export one exact loop
 
-Use Node.js 18.3+, FFmpeg with libx264 and `-fps_mode`, and FFprobe. The optional [HTML renderer](../scripts/render.cjs) also needs Playwright, WebGL 2 and Chromium with H.264 decoding for Anime. Check availability before starting. If installation is needed, obtain approval and install in the **private workspace**. For example, use `npm install --save-dev playwright` there. Point `STILLWIND_BROWSER` at a trusted local Chrome or Edge executable, or use Playwright's installed Chromium if it supports the scene. Do not install dependencies inside the skill or silently download software.
+**Export executes the wallpaper's JavaScript.** Use only a local source project you created and reviewed. For unfamiliar HTML, use [static inspection](#inspect-html-without-running-it) and leave the file inactive. A marker, matching filename, companion receipt or inspection result cannot authorize an export.
 
-Run the renderer only on trusted HTML built here. It opens a fresh offline browser context and executes the embedded JavaScript. Allow space for the file and a temporary encoded copy. Use one of these examples, substituting the scene's actual cadence.
+The optional browser renderer supports Windows x64, Node 22 or newer, a reviewed Chrome 159 installation with WebGL 2 and H.264 decoding, FFmpeg with libx264 and FFprobe. It requires a Windows job and live proof of renderer sandboxing. If any prerequisite is missing, keep the HTML inactive, report the limitation and use an already trusted silent movie where available. Never turn off sandboxing or downgrade Chrome for an export.
 
-```sh
-node "<skill>/scripts/render.cjs" scene.html full.mp4 --fps 24
-node "<skill>/scripts/render.cjs" realtime.html smooth.mp4 --fps 60
-node "<skill>/scripts/render.cjs" scene.html tour.mp4 --fps 24 --tour
-node "<skill>/scripts/render.cjs" scene.html morning.mp4 --fps 24000/1001 --minute 420
+### Configure the export tools once
+
+Use a private, trusted installation of the complete skill. Keep it separate from the scene and any downloaded content. Use a new workspace on a fixed local drive outside Downloads. Review the source JSON, every referenced asset and shader and the exact tool versions before proceeding. Use the approved installed Node executable and verified Chrome and FFmpeg files. Never use a tool from a scene package. Obtain approval before installing dependencies.
+
+From the trusted skill's `scripts/export-tools` directory, run the following in PowerShell. Set the four variables to absolute paths first. The first is the existing workspace folder. The other three are trusted executables. FFmpeg and FFprobe must share a directory.
+
+```powershell
+npm.cmd ci --ignore-scripts --no-audit --no-fund --no-bin-links
+node ..\export-tools.cjs configure "$workspace" "$chrome" "$ffmpeg" "$ffprobe"
 ```
 
-The renderer samples one whole loop without a duplicate endpoint. Set the rate so duration × rate is a whole number of frames. Use the film's exact constant rate for Anime. It samples the Original look unless given one daylight option. `--tour` advances one simulated day over the movie. `--minute` sets a fixed minute from 0 through 1439. Both require custom scene lighting. These options leave the user's clock settings untouched. A missing or failed WebGL layer requires repair before exporting the effect. If the browser cannot render at the requested size, try a compatible local renderer or report the limit. Avoid substituting a stretched screen recording.
+This installs only the locked Playwright Core 1.66.1 dependency, compiles a local Windows job supervisor with the .NET Framework compiler, and pins the chosen executables by SHA-256. The tool directory is part of your trust boundary. Keep `local.json`, `ExportJob.exe` and `node_modules` private. Never copy them from someone else or include them in an export. After an update, review the new tool versions, retire the old local configuration and configure again. Do not set `STILLWIND_BROWSER`, `NODE_PATH`, `NODE_OPTIONS` or `PLAYWRIGHT_BROWSERS_PATH`.
+
+### Render reviewed source
+
+Keep the reviewed JSON, standalone HTML and fresh output filename together in the approved workspace or one of its subfolders. Build the page with this skill's Classic or Anime builder. Use absolute paths and run commands from a trusted location. Relative filenames below refer to that reviewed project.
+
+```sh
+node "<skill>/scripts/render.cjs" scene.html full.mp4 --reviewed scene.json --fps 24
+node "<skill>/scripts/render.cjs" realtime.html smooth.mp4 --reviewed realtime.json --fps 60
+node "<skill>/scripts/render.cjs" scene.html tour.mp4 --reviewed scene.json --fps 24 --tour
+node "<skill>/scripts/render.cjs" scene.html morning.mp4 --reviewed scene.json --fps 24000/1001 --minute 420
+```
+
+The renderer snapshots the inputs, rebuilds them privately and compares every HTML byte before loading Playwright. A changed file or different encoder output requires reviewing and rebuilding the source. Only the matching snapshot reaches a fresh offline, sandboxed browser. External requests, service workers, file navigation, persistent storage, downloads and popups are disallowed. No real audio is used.
+
+Plan for a 1 MiB manifest, up to 512 MiB of source assets and 128 MiB of HTML. Each export has a 15-minute deadline, a 4 GiB Windows job memory limit, 32 processes, a monitored 2 GiB scratch limit, a 1 GiB encoder target, 300 seconds of scene time and 14,400 frames maximum. Logical dimensions must fit 16,777,216 pixels and a supersampled Classic buffer must fit 33,554,432 pixels. Preserve the requested resolution. If a limit is reached, report it and choose a shorter reviewed loop where appropriate.
+
+The renderer samples one whole loop without a duplicate endpoint. Set the rate so duration × rate is a whole number of frames. Use the film's exact constant rate for Anime. It samples the Original look unless given one daylight option. `--tour` advances one simulated day over the movie. `--minute` sets a fixed minute from 0 through 1439. Both require custom scene lighting. These options leave the user's clock settings untouched. A missing or failed WebGL layer requires repair before exporting the effect. If the supported browser cannot render at the requested size, report the limit. Keep browser protections enabled. Avoid substituting a stretched screen recording.
 
 For templates only, use the checked [layout](layout.md). For a day tour, replace `full.mp4` with the intermediate `tour.mp4` in this command.
 
