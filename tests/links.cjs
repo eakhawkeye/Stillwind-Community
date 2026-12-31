@@ -56,8 +56,8 @@ const repo=index(path.resolve(__dirname,'..'),false)
 const wiki=values.wiki===undefined?null:index(path.resolve(values.wiki),true)
 
 const hosts=new Set(['developer.microsoft.com','learn.microsoft.com','docs.wallpaperengine.io','help.wallpaperengine.io',
- 'store.steampowered.com','steamcommunity.com','docs.github.com','nodejs.org','www.google.com','ffmpeg.org','docs.npmjs.com'])
-const projects=[project,'xinntao/Real-ESRGAN','nodejs/node','microsoft/playwright']
+ 'store.steampowered.com','steamcommunity.com','docs.github.com','nodejs.org','www.google.com','ffmpeg.org','docs.npmjs.com','www.gyan.dev'])
+const projects=[project,'xinntao/Real-ESRGAN','nodejs/node','microsoft/playwright','microsoft/winget-pkgs']
 function checkPublic(url){
  const {protocol,username,password,port,hostname,pathname}=url
  const allowed=hostname==='github.com'?projects.some(name=>pathname==='/'+name||pathname.startsWith('/'+name+'/')):

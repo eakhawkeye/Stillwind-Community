@@ -1,6 +1,6 @@
 # Stillwind Community
 
-[Help Wiki](https://github.com/eakhawkeye/Stillwind-Community/wiki) · [Wallpaper creation guide](docs/Stillwind-skill.md) · [Browse the skill](.agents/skills/stillwind/SKILL.md) · [Report an issue](https://github.com/eakhawkeye/Stillwind-Community/issues)
+[Help Wiki](https://github.com/eakhawkeye/Stillwind-Community/wiki) · [Wallpaper creation guide](docs/Stillwind-skill.md) · [Browse the skill](https://github.com/eakhawkeye/Stillwind-Community/tree/006120392a353455dd77712725d2ca58852461ac/.agents/skills/stillwind) · [Report an issue](https://github.com/eakhawkeye/Stillwind-Community/issues)
 
 Make an animated wallpaper that fits the screens on your desk. Give your assistant an exact resolution or a Stillwind template, then let movement carry across the gaps between displays. Keep the original look, add a day/night cycle, react to computer audio or combine both effects in one HTML wallpaper.
 
@@ -8,7 +8,7 @@ This repository contains the **Stillwind creation skill and help**. Public downl
 
 ## Review the creator kit
 
-Start with the [read-only review prompt](docs/Stillwind-skill.md) and the [HTML security specification v1](docs/HTML-security-v1.md). Only install a verified version after an explicit decision. Never load a moving checkout, run a downloaded script automatically or send private artwork to a provider without permission.
+Review the [creator kit 1.0.0 release record](docs/Creator-1.0.0.md), the [read-only review prompt](docs/Stillwind-skill.md) and the [HTML security specification v1](docs/HTML-security-v1.md). Only install a verified version after an explicit decision. Never load a moving checkout, run a downloaded script automatically or send private artwork to a provider without permission.
 
 Standard 1.8.4 development builds keep external HTML inactive. Use a trusted silent MP4 or **Media only**. On builds that allow external HTML, inspect it first. Even previews, poster generation and automatic playback can run approved scripts. A passing check cannot establish trust.
 
@@ -18,7 +18,7 @@ Standard 1.8.4 development builds keep external HTML inactive. Use a trusted sil
 Use the Stillwind skill to create an animated anime wallpaper. Show a beautiful woman from behind watching the sunrise. A breeze lifts her hair, then the strands settle gently. Make the motion loop seamlessly.
 ```
 
-The assistant asks only for missing details. If you have several displays, open **Arrangements → select your arrangement → Wallpaper Size → Labels & guides → Create template** and attach the saved PNG. Tell the assistant where you want the main action. For example, ask for a petal to drift from an upper display and land in a pool on a lower one.
+The assistant asks only for missing details. If you have several displays, open **Arrangements → select your arrangement → Wallpaper Size → Labels & guides → Create template** and keep the PNG local unless you explicitly approve sharing it with your assistant. Tell the assistant where you want the main action. For example, ask for a petal to drift from an upper display and land in a pool on a lower one.
 
 | Your input | What you receive |
 | --- | --- |
