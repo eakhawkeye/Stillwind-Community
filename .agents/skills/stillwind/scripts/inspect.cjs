@@ -1,9 +1,52 @@
 'use strict'
-// Inspect a local PNG header or decode an MP4 loop. Dimensions alone cannot establish provenance.
+// Check an HTML snapshot without rendering, inspect a PNG header or decode an MP4 loop.
 const fs=require('node:fs'),path=require('node:path')
-const {execFileSync,spawn}=require('node:child_process')
+const {execFileSync,spawn,spawnSync}=require('node:child_process')
 const {parseArgs}=require('node:util')
-const usage='Usage: node inspect.cjs file.png|file.mp4 [--size WIDTHxHEIGHT] [--frames COUNT] [--silent]'
+const usage='Usage: node inspect.cjs scene.html [--stillwind ABSOLUTE_EXE_PATH]\n'+
+ '       node inspect.cjs file.png|file.mp4 [--size WIDTHxHEIGHT] [--frames COUNT] [--silent]'
+const policy='sw-html-1'
+const states=['review','blocked','incomplete']
+
+function incomplete(reason){
+ return {policy,status:'incomplete',findings:[{rule:'TOOL-01',severity:'incomplete',source:'',line:0,column:0,reason,
+  repair:'Use a trusted Stillwind build with offline HTML inspection. Keep this file inactive until review.'}]}
+}
+
+function inspectionResult(result){
+ if(result.error||result.signal||!Number.isInteger(result.status)||!states[result.status])
+  return incomplete('The HTML check failed or timed out.')
+ try{
+  const report=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(result.stdout))
+  const {status,findings}=report
+  if(report.policy===policy&&status===states[result.status]&&Array.isArray(findings)&&
+   (status!=='review'||typeof report.digest==='string'&&/^[A-F0-9]{64}$/.test(report.digest))&&
+   findings.every(f=>['blocked','incomplete','warning','info'].includes(f.severity)&&
+    [f.rule,f.source,f.reason,f.repair].every(v=>typeof v==='string')&&f.rule&&f.reason&&
+    [f.line,f.column].every(n=>Number.isInteger(n)&&n>=0))){
+   const blocked=findings.some(f=>f.severity==='blocked')
+   const partial=findings.some(f=>f.severity==='incomplete')
+   if(status===(blocked?'blocked':partial?'incomplete':'review'))return report
+  }
+ }catch{}
+ return incomplete('Stillwind returned a missing or incompatible inspection report.')
+}
+
+function html(file,override){
+ // Keep the scene directory out of executable and working-directory resolution.
+ const local=p=>/^[a-z]:[\\/]/i.test(p)
+ if(process.platform!=='win32'||!local(file))return incomplete('Use a local Windows drive for inspection.')
+ const exe=override??(process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Programs','Stillwind','Stillwind.exe'))
+ try{
+  if(exe&&local(exe)&&path.basename(exe).toLowerCase()==='stillwind.exe'&&
+   path.normalize(exe).toLowerCase()===fs.realpathSync.native(exe).toLowerCase()&&fs.statSync(exe).isFile()){
+   return inspectionResult(spawnSync(exe,['--inspect-html',file],{
+    cwd:path.dirname(exe),shell:false,windowsHide:true,stdio:['ignore','pipe','pipe'],timeout:25000,maxBuffer:2*1024*1024
+   }))
+  }
+ }catch{}
+ return incomplete('The local Stillwind inspection executable is unavailable.')
+}
 
 function png(file){
  const bytes=Buffer.alloc(33),fd=fs.openSync(file,'r')
@@ -61,10 +104,18 @@ async function movie(file){
 
 async function main(){
  const {positionals,values}=parseArgs({allowPositionals:true,options:{
-  size:{type:'string'},frames:{type:'string'},silent:{type:'boolean'}
+  size:{type:'string'},frames:{type:'string'},silent:{type:'boolean'},stillwind:{type:'string'}
  }})
  if(positionals.length!==1)throw Error(usage)
  const file=path.resolve(positionals[0]),ext=path.extname(file).toLowerCase()
+ if(ext==='.html'||ext==='.htm'){
+  const report=values.size!==undefined||values.frames!==undefined||values.silent?
+   incomplete('Size, frame and audio track checks apply only to media files.'):html(file,values.stillwind)
+  console.log(JSON.stringify(report))
+  process.exitCode=states.indexOf(report.status)
+  return
+ }
+ if(values.stillwind!==undefined)throw Error(usage)
  if(!['.png','.mp4'].includes(ext)||!fs.statSync(file).isFile())throw Error(usage)
  if(values.size!==undefined&&!/^[1-9]\d*x[1-9]\d*$/.test(values.size))throw Error(usage)
  if(values.frames!==undefined&&!/^[1-9]\d*$/.test(values.frames))throw Error(usage)
@@ -77,4 +128,9 @@ async function main(){
  console.log(JSON.stringify({...report,failures},null,2))
  if(failures.length)process.exitCode=1
 }
-main().catch(error=>{console.error(error.message);process.exitCode=2})
+if(require.main===module)main().catch(error=>{
+ if(process.argv.slice(2).some(a=>/\.html?$/i.test(a)))console.log(JSON.stringify(incomplete(usage.split('\n')[0])))
+ else console.error(error.message)
+ process.exitCode=2
+})
+else module.exports=inspectionResult
