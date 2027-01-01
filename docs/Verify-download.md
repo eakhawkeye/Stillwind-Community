@@ -29,7 +29,7 @@ Look for **Verified = Download** with the expected version, revision and certifi
 
 ## WebView2 updates and offline repair
 
-The current development player needs the x64 Microsoft Edge WebView2 Evergreen Runtime **159.0.4402.50 or later**. This minimum is a compatibility floor. Keep Evergreen up to date. A current runtime does not grant external HTML permission or make an older Stillwind installer safe.
+The current development player needs the x64 Microsoft Edge WebView2 Evergreen Runtime **159.0.4402.78 or later**. If you have an earlier version, update Evergreen before installing this build. A current runtime does not grant external HTML permission or make an older Stillwind installer safe.
 
 When Windows makes a newer runtime available, Stillwind offers **Restart for WebView2 update…** in the tray menu. Save or finish edits first. **No** leaves the current session running. Choose the tray action when ready. **Yes** saves assignments, stops previews, playback and Audio, then reopens Stillwind. On restart the player checks the selected version and the saved permission state before restoring content. Changed HTML requires fresh review. Check **Settings → General → About Stillwind → Running WebView2** for the version in use.
 
